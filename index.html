@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI+产品需求设计工具培训 · 2026-05-25</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Noto+Sans+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-dark: #0a0a0a; --bg-white: #ffffff; --bg-soft: #f5f6fa;
+  --accent-blue: #4361ee; --accent-blue-deep: #3a4fd1; --accent-warn: #ff5722;
+  --ok-green: #1f9d55; --warn-amber: #d68910; --err-red: #d64550;
+  --stage-1: #1f9d55; --stage-2: #d68910; --stage-3: #4361ee; --stage-4: #7c5cdb;
+  --text-dark: #0a0a0a; --text-mid: #4a5160; --text-light: #ffffff;
+  --border: #e6e8ef; --rule: rgba(10,10,10,.08);
+  --font-display: 'Manrope','Noto Sans SC',-apple-system,sans-serif;
+  --font-body: 'Manrope','Noto Sans SC',-apple-system,sans-serif;
+  --font-mono: 'JetBrains Mono','Noto Sans SC',monospace;
+  --title-size: clamp(1.8rem,5vw,4rem); --h2-size: clamp(1.4rem,3.5vw,2.4rem);
+  --h3-size: clamp(1.05rem,2.2vw,1.5rem); --body-size: clamp(.85rem,1.4vw,1.1rem);
+  --small-size: clamp(.7rem,1.05vw,.9rem); --kicker-size: clamp(.7rem,1vw,.85rem);
+  --slide-padding: clamp(1.5rem,4vw,4rem); --content-gap: clamp(.7rem,1.8vw,1.5rem);
+  --element-gap: clamp(.4rem,1.2vw,1rem);
+  --ease-out-expo: cubic-bezier(0.16,1,0.3,1); --duration-normal: .6s;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow-x: hidden; }
+html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+body { font-family: var(--font-body); background: var(--bg-dark); color: var(--text-dark); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+.slide { width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; scroll-snap-align: start; display: flex; flex-direction: column; position: relative; }
+@media (max-height:700px){ :root{ --slide-padding:clamp(.75rem,3vw,2rem); --content-gap:clamp(.4rem,1.5vw,1rem); --title-size:clamp(1.25rem,4.5vw,2.5rem); --h2-size:clamp(1rem,3vw,1.75rem);} }
+@media (max-height:600px){ :root{ --slide-padding:clamp(.5rem,2.5vw,1.5rem); --content-gap:clamp(.3rem,1vw,.75rem); --title-size:clamp(1.1rem,4vw,2rem); --body-size:clamp(.7rem,1.2vw,.95rem);} .keyboard-hint{display:none} }
+@media (max-height:500px){ :root{ --slide-padding:clamp(.4rem,2vw,1rem); --title-size:clamp(1rem,3.5vw,1.5rem); --h2-size:clamp(.9rem,2.5vw,1.25rem); --body-size:clamp(.65rem,1vw,.85rem);} }
+@media (max-width:600px){ :root{ --title-size:clamp(1.25rem,7vw,2.5rem);} }
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{ animation-duration:.01ms !important; transition-duration:.2s !important;} html{scroll-behavior:auto} }
+
+.slide-meta { position:absolute; top:var(--slide-padding); left:var(--slide-padding); font-size:var(--kicker-size); letter-spacing:.25em; text-transform:uppercase; font-weight:700; color:var(--text-dark); z-index:3; }
+.slide-num { position:absolute; top:var(--slide-padding); right:var(--slide-padding); font-family:var(--font-mono); font-size:var(--small-size); letter-spacing:.2em; color:var(--text-mid); z-index:3; }
+
+/* Divider */
+.divider-slide { background:var(--accent-blue); padding:var(--slide-padding); justify-content:center; position:relative; overflow:hidden; }
+.divider-slide::after { content:''; position:absolute; right:-10%; top:-20%; width:50vw; height:50vw; max-width:600px; max-height:600px; border-radius:50%; background:radial-gradient(circle,rgba(255,255,255,.12) 0%,transparent 70%); }
+.divider-slide .part-no { font-family:var(--font-mono); font-size:clamp(1rem,2vw,1.4rem); letter-spacing:.4em; text-transform:uppercase; color:var(--text-light); opacity:.75; margin-bottom:clamp(.6rem,1.5vw,1.2rem); }
+.divider-slide h1 { font-family:var(--font-display); font-weight:800; font-size:var(--title-size); color:var(--text-light); line-height:1.05; letter-spacing:-.02em; max-width:20ch; }
+.divider-slide .sub { color:var(--text-light); opacity:.85; font-size:var(--h3-size); font-weight:500; margin-top:clamp(.6rem,1.5vw,1.2rem); }
+.divider-slide .timebox { position:absolute; bottom:var(--slide-padding); left:var(--slide-padding); font-family:var(--font-mono); font-size:var(--small-size); letter-spacing:.15em; color:var(--text-light); opacity:.8; border:1px solid rgba(255,255,255,.4); padding:.4rem 1rem; border-radius:999px; }
+.divider-slide .accent-block { position:absolute; left:0; top:50%; transform:translateY(-50%); width:6px; height:clamp(60px,18vh,180px); background:var(--text-light); }
+
+/* Content slide */
+.content-slide { background:var(--bg-white); padding:var(--slide-padding); display:flex; flex-direction:column; justify-content:center; gap:var(--content-gap); }
+.content-slide .kicker { font-size:var(--kicker-size); letter-spacing:.25em; text-transform:uppercase; color:var(--accent-blue); font-weight:700; }
+.content-slide h2 { font-family:var(--font-display); font-weight:800; font-size:var(--h2-size); color:var(--text-dark); letter-spacing:-.015em; line-height:1.15; max-width:26ch; }
+.content-slide .accent-line { width:clamp(40px,6vw,80px); height:4px; background:var(--accent-blue); }
+
+/* TOC (目录页) */
+.toc-slide { background:var(--bg-white); padding:var(--slide-padding); display:flex; flex-direction:column; justify-content:center; gap:clamp(.8rem,2vw,1.6rem); position:relative; overflow:hidden; }
+.toc-slide::before { content:''; position:absolute; left:0; top:0; width:100%; height:8px; background:var(--accent-blue); }
+.toc-head .brand { font-size:var(--kicker-size); letter-spacing:.28em; text-transform:uppercase; color:var(--accent-blue); font-weight:700; }
+.toc-head h1 { font-family:var(--font-display); font-weight:800; font-size:clamp(1.6rem,4.5vw,3.2rem); letter-spacing:-.02em; line-height:1.05; color:var(--text-dark); margin:clamp(.4rem,1vw,.8rem) 0; max-width:20ch; }
+.toc-head .meta { display:flex; gap:clamp(.8rem,2.5vw,2rem); flex-wrap:wrap; font-size:var(--small-size); color:var(--text-mid); }
+.toc-head .meta b { color:var(--text-dark); }
+.toc-selfstudy { background:var(--bg-soft); border-left:4px solid var(--accent-warn); border-radius:0 8px 8px 0; padding:clamp(.5rem,1.2vw,.9rem) clamp(.8rem,1.6vw,1.3rem); font-size:var(--small-size); color:var(--text-mid); display:flex; flex-wrap:wrap; gap:.4rem .9rem; align-items:center; }
+.toc-selfstudy b { color:var(--accent-warn); }
+.toc-selfstudy a { color:var(--accent-blue-deep); font-weight:700; text-decoration:none; border-bottom:1.5px solid rgba(67,97,238,.3); }
+.toc-grid { display:grid; grid-template-columns:1fr 1fr; gap:clamp(.6rem,1.6vw,1.2rem); }
+@media (max-width:680px){ .toc-grid{ grid-template-columns:1fr; } }
+.toc-card { background:var(--bg-white); border:1px solid var(--border); border-radius:14px; padding:clamp(.8rem,2vw,1.4rem); cursor:pointer; display:flex; flex-direction:column; gap:clamp(.25rem,.8vw,.5rem); transition:transform .2s var(--ease-out-expo),box-shadow .2s ease,border-color .2s ease; position:relative; overflow:hidden; text-align:left; }
+.toc-card::before { content:''; position:absolute; left:0; top:0; width:4px; height:100%; background:var(--accent-blue); transform:scaleY(0); transform-origin:top; transition:transform .25s ease; }
+.toc-card:hover { transform:translateY(-3px); box-shadow:0 12px 30px rgba(67,97,238,.14); border-color:var(--accent-blue); }
+.toc-card:hover::before { transform:scaleY(1); }
+.toc-card .tc-top { display:flex; align-items:baseline; justify-content:space-between; gap:.6rem; }
+.toc-card .tc-no { font-family:var(--font-mono); font-weight:800; font-size:clamp(1.2rem,2.6vw,1.9rem); color:var(--accent-blue); }
+.toc-card .tc-time { font-family:var(--font-mono); font-size:clamp(.6rem,.95vw,.75rem); color:var(--text-mid); background:var(--bg-soft); padding:.25rem .6rem; border-radius:999px; white-space:nowrap; }
+.toc-card .tc-title { font-family:var(--font-display); font-weight:800; font-size:clamp(1rem,2vw,1.35rem); line-height:1.2; color:var(--text-dark); }
+.toc-card .tc-desc { font-size:clamp(.72rem,1.15vw,.9rem); color:var(--text-mid); line-height:1.45; }
+
+/* Callout */
+.callout { background:var(--bg-soft); border-left:4px solid var(--accent-blue); padding:clamp(.7rem,1.5vw,1.1rem) clamp(1rem,2vw,1.5rem); font-size:var(--body-size); color:var(--text-dark); border-radius:0 8px 8px 0; max-width:min(92vw,950px); line-height:1.5; }
+.callout strong { color:var(--accent-blue-deep); }
+.callout.warn { border-left-color:var(--accent-warn); }
+.callout.warn strong { color:var(--accent-warn); }
+
+/* Comparison table */
+.cmp-table { width:min(92vw,1150px); border-collapse:collapse; font-size:var(--body-size); }
+.cmp-table thead th { text-align:left; padding:clamp(.55rem,1.1vw,.9rem) clamp(.7rem,1.4vw,1.3rem); font-size:var(--small-size); letter-spacing:.12em; text-transform:uppercase; color:var(--text-mid); font-weight:700; border-bottom:2px solid var(--text-dark); }
+.cmp-table thead th.highlight { color:var(--accent-blue); border-bottom-color:var(--accent-blue); }
+.cmp-table tbody td { padding:clamp(.55rem,1.1vw,.9rem) clamp(.7rem,1.4vw,1.3rem); border-bottom:1px solid var(--rule); color:var(--text-dark); vertical-align:top; line-height:1.45; }
+.cmp-table tbody th { text-align:left; padding:clamp(.55rem,1.1vw,.9rem) clamp(.7rem,1.4vw,1.3rem); border-bottom:1px solid var(--rule); color:var(--text-mid); font-weight:700; font-size:var(--small-size); white-space:nowrap; vertical-align:top; }
+.cmp-table tbody td.highlight { background:rgba(67,97,238,.06); font-weight:500; }
+.cmp-table tbody td.highlight strong, .cmp-table tbody td strong { color:var(--accent-blue-deep); }
+.cmp-table tbody tr:last-child td, .cmp-table tbody tr:last-child th { border-bottom:none; }
+
+/* Terminal */
+.terminal { background:#11141a; border-radius:12px; overflow:hidden; max-width:min(92vw,900px); box-shadow:0 12px 40px rgba(0,0,0,.18); font-family:var(--font-mono); }
+.terminal .bar { background:#1c2029; padding:clamp(.5rem,1vw,.7rem) clamp(.8rem,1.5vw,1.1rem); display:flex; align-items:center; gap:.5rem; }
+.terminal .bar .d { width:11px; height:11px; border-radius:50%; }
+.terminal .bar .d.r{background:#ff5f56}.terminal .bar .d.y{background:#ffbd2e}.terminal .bar .d.g{background:#27c93f}
+.terminal .bar .tt { margin-left:.8rem; color:#6e7681; font-size:clamp(.65rem,.95vw,.78rem); }
+.terminal .body { padding:clamp(.8rem,1.8vw,1.4rem) clamp(1rem,2vw,1.5rem); font-size:clamp(.72rem,1.2vw,.98rem); line-height:1.7; color:#e6edf3; white-space:pre-wrap; word-break:break-word; }
+.terminal .body .ps{color:var(--ok-green);font-weight:700}.terminal .body .cmd{color:#e6edf3}.terminal .body .num{color:#ffbd2e;font-weight:700}.terminal .body .comment{color:#6e7681}.terminal .body .str{color:#a5d6ff}
+
+/* Say bubble */
+.say { background:var(--bg-soft); border:1px solid var(--border); border-radius:12px; padding:clamp(.8rem,1.6vw,1.2rem) clamp(1rem,2vw,1.5rem); font-size:var(--body-size); color:var(--text-dark); line-height:1.55; max-width:min(92vw,900px); position:relative; }
+.say::before { content:'“'; font-family:Georgia,serif; font-size:2.5em; line-height:0; color:var(--accent-blue); position:absolute; left:.4rem; top:1rem; opacity:.25; }
+.say .who { display:block; font-size:var(--small-size); color:var(--accent-blue); font-weight:700; margin-bottom:.3rem; letter-spacing:.05em; }
+
+/* Right/Wrong */
+.rw-grid { display:grid; grid-template-columns:1fr 1fr; gap:clamp(.8rem,2vw,1.5rem); max-width:min(92vw,1000px); }
+.rw-card { border-radius:12px; padding:clamp(.9rem,2vw,1.4rem); display:flex; flex-direction:column; gap:.6rem; }
+.rw-card.bad { background:rgba(214,69,80,.06); border:1px solid rgba(214,69,80,.3); }
+.rw-card.good { background:rgba(31,157,85,.06); border:1px solid rgba(31,157,85,.3); }
+.rw-card .tag { font-size:var(--small-size); font-weight:700; letter-spacing:.05em; display:flex; align-items:center; gap:.4rem; }
+.rw-card.bad .tag{color:var(--err-red)}.rw-card.good .tag{color:var(--ok-green)}
+.rw-card .quote { font-size:var(--body-size); color:var(--text-dark); line-height:1.5; font-style:italic; }
+@media (max-width:700px){ .rw-grid{ grid-template-columns:1fr; } }
+
+/* File tree */
+.filetree { background:#11141a; border-radius:12px; padding:clamp(1rem,2vw,1.6rem) clamp(1.2rem,2.2vw,1.8rem); font-family:var(--font-mono); font-size:clamp(.72rem,1.15vw,.95rem); line-height:1.7; color:#c9d1d9; white-space:pre; max-width:min(92vw,880px); overflow-x:auto; box-shadow:0 12px 40px rgba(0,0,0,.18); }
+.filetree .dir{color:#79c0ff}.filetree .file{color:#c9d1d9}.filetree .note{color:#6e7681}
+
+/* Steps */
+.steps { list-style:none; counter-reset:step; display:flex; flex-direction:column; gap:clamp(.5rem,1.2vw,.9rem); max-width:min(92vw,950px); }
+.steps li { counter-increment:step; display:grid; grid-template-columns:clamp(1.8rem,3.5vw,2.6rem) 1fr; align-items:baseline; gap:clamp(.7rem,1.5vw,1.1rem); }
+.steps li::before { content:counter(step); font-family:var(--font-mono); font-weight:700; color:var(--text-light); background:var(--accent-blue); width:clamp(1.5rem,3vw,2.1rem); height:clamp(1.5rem,3vw,2.1rem); border-radius:50%; display:grid; place-items:center; font-size:clamp(.75rem,1.2vw,1rem); }
+.steps .step-text { font-size:var(--body-size); color:var(--text-dark); line-height:1.5; }
+.steps .step-text code { font-family:var(--font-mono); background:var(--bg-soft); padding:.1em .4em; border-radius:4px; font-size:.9em; color:var(--accent-blue-deep); }
+
+/* Bullets */
+.bullets { list-style:none; display:flex; flex-direction:column; gap:clamp(.4rem,1vw,.7rem); max-width:min(92vw,900px); }
+.bullets li { display:grid; grid-template-columns:auto 1fr; gap:.7rem; align-items:baseline; font-size:var(--body-size); color:var(--text-dark); line-height:1.5; }
+.bullets li::before { content:'▸'; color:var(--accent-blue); font-weight:700; }
+.bullets .b-text code { font-family:var(--font-mono); background:var(--bg-soft); padding:.1em .4em; border-radius:4px; font-size:.9em; color:var(--accent-blue-deep); }
+.bullets .b-text strong { color:var(--accent-blue-deep); }
+
+/* Verdicts */
+.verdicts { display:flex; flex-direction:column; gap:clamp(.6rem,1.4vw,1rem); max-width:min(92vw,1050px); }
+.verdict { display:grid; grid-template-columns:auto 1fr; gap:clamp(.8rem,1.8vw,1.4rem); align-items:center; padding:clamp(.7rem,1.5vw,1.1rem) clamp(.9rem,1.8vw,1.4rem); border-radius:12px; border:1px solid var(--border); }
+.verdict .badge { font-size:clamp(1.3rem,2.5vw,1.8rem); }
+.verdict .v-body { display:flex; flex-direction:column; gap:.25rem; }
+.verdict .v-title { font-weight:800; font-size:var(--h3-size); }
+.verdict .v-desc { font-size:var(--small-size); color:var(--text-mid); line-height:1.4; }
+.verdict.ok{background:rgba(31,157,85,.05);border-color:rgba(31,157,85,.3)}.verdict.ok .v-title{color:var(--ok-green)}
+.verdict.amber{background:rgba(214,137,16,.05);border-color:rgba(214,137,16,.3)}.verdict.amber .v-title{color:var(--warn-amber)}
+.verdict.red{background:rgba(214,69,80,.05);border-color:rgba(214,69,80,.3)}.verdict.red .v-title{color:var(--err-red)}
+
+/* Takeaways */
+.takeaways { list-style:none; counter-reset:t; display:flex; flex-direction:column; gap:clamp(.45rem,1vw,.8rem); max-width:min(92vw,950px); }
+.takeaways li { counter-increment:t; display:grid; grid-template-columns:clamp(1.8rem,3.5vw,2.4rem) 1fr; gap:clamp(.7rem,1.5vw,1.1rem); align-items:baseline; }
+.takeaways li::before { content:counter(t,decimal-leading-zero); font-family:var(--font-mono); color:var(--accent-blue); font-weight:700; font-size:clamp(.9rem,1.5vw,1.2rem); }
+.takeaways .t-text { font-size:var(--body-size); color:var(--text-dark); line-height:1.45; }
+.takeaways .t-text strong { background:linear-gradient(180deg,transparent 60%,rgba(67,97,238,.18) 60%); padding:0 .15em; }
+
+.screenshot-ph { border:2px dashed var(--accent-blue); border-radius:12px; padding:clamp(1rem,2.5vw,2rem); text-align:center; color:var(--accent-blue-deep); font-size:var(--body-size); background:rgba(67,97,238,.04); max-width:min(92vw,900px); }
+.screenshot-ph .icon { font-size:1.6em; display:block; margin-bottom:.4rem; }
+
+/* Pipeline */
+.pipeline { background:var(--text-dark); color:var(--text-light); border-radius:12px; padding:clamp(.9rem,1.8vw,1.4rem) clamp(1.2rem,2.4vw,1.9rem); font-family:var(--font-mono); font-size:clamp(.7rem,1.12vw,.95rem); line-height:1.68; max-width:min(92vw,820px); position:relative; overflow:hidden; white-space:pre; }
+.pipeline::before { content:''; position:absolute; top:0; left:0; height:100%; width:4px; background:linear-gradient(180deg,var(--accent-blue) 0%,transparent 100%); }
+.pipeline .step{color:var(--text-light)}.pipeline .arrow{color:var(--accent-blue)}.pipeline .tool{color:#8b94b8;font-style:italic}.pipeline .state{color:#8b94b8}.pipeline .gate{color:#ffbd2e;font-weight:700}
+
+/* Secrets */
+.secrets { display:flex; flex-direction:column; gap:clamp(.55rem,1.3vw,1rem); max-width:min(92vw,980px); counter-reset:sec; }
+.secret { counter-increment:sec; display:grid; grid-template-columns:clamp(2rem,4vw,2.8rem) 1fr; gap:clamp(.7rem,1.5vw,1.1rem); align-items:start; }
+.secret::before { content:counter(sec); font-family:var(--font-mono); font-weight:700; color:var(--text-light); background:var(--accent-blue); width:clamp(1.7rem,3.2vw,2.3rem); height:clamp(1.7rem,3.2vw,2.3rem); border-radius:8px; display:grid; place-items:center; font-size:clamp(.85rem,1.4vw,1.15rem); }
+.secret .s-body { display:flex; flex-direction:column; gap:.3rem; }
+.secret .s-title { font-weight:800; font-size:var(--h3-size); color:var(--text-dark); }
+.secret .s-desc { font-size:var(--small-size); color:var(--text-mid); line-height:1.45; }
+.secret .s-desc .bad{color:var(--err-red)}.secret .s-desc .good{color:var(--ok-green)}
+.secret .s-desc strong { color:var(--accent-blue-deep); }
+
+/* Def card */
+.def-card { background:var(--bg-soft); border-radius:14px; padding:clamp(1.2rem,2.8vw,2.2rem); max-width:min(92vw,900px); display:flex; flex-direction:column; gap:var(--element-gap); border:1px solid var(--border); }
+.def-card .big { font-size:var(--h3-size); font-weight:700; color:var(--text-dark); line-height:1.4; }
+.def-card .big .hl { color:var(--accent-blue); }
+.def-card .metarow { display:flex; gap:clamp(1rem,2.5vw,2rem); flex-wrap:wrap; font-size:var(--small-size); color:var(--text-mid); }
+.def-card .metarow b { color:var(--text-dark); }
+.def-card .install { font-family:var(--font-mono); font-size:clamp(.7rem,1.1vw,.9rem); background:#11141a; color:#a5d6ff; padding:.6rem .9rem; border-radius:8px; overflow-x:auto; white-space:nowrap; }
+
+/* Vibe flow */
+.vibe-flow { display:flex; flex-direction:column; align-items:flex-start; gap:clamp(.3rem,.8vw,.6rem); max-width:min(90vw,640px); padding-left:clamp(.5rem,2vw,1.5rem); }
+.vibe-flow .vbox { background:var(--bg-soft); border:1px solid var(--border); border-radius:10px; padding:clamp(.55rem,1.2vw,.9rem) clamp(1rem,2vw,1.6rem); font-size:var(--body-size); font-weight:600; color:var(--text-dark); text-align:left; width:100%; }
+.vibe-flow .vbox.accent { background:var(--accent-blue); color:var(--text-light); border-color:var(--accent-blue); }
+.vibe-flow .vbox.dark { background:var(--text-dark); color:var(--text-light); border-color:var(--text-dark); }
+.vibe-flow .vbox small { display:block; font-weight:400; font-size:var(--small-size); opacity:.8; margin-top:.15rem; }
+.vibe-flow .varrow { color:var(--accent-blue); font-size:1.2rem; line-height:1; margin-left:clamp(1.5rem,5vw,2.8rem); }
+
+/* Codeblock */
+.codeblock { background:#11141a; border-radius:12px; padding:clamp(.9rem,1.9vw,1.4rem) clamp(1.1rem,2.1vw,1.6rem); font-family:var(--font-mono); font-size:clamp(.72rem,1.15vw,.95rem); line-height:1.75; color:#e6edf3; white-space:pre-wrap; max-width:min(92vw,850px); box-shadow:0 12px 40px rgba(0,0,0,.18); }
+.codeblock .arrow { color:var(--accent-blue); }
+
+/* Principles */
+.principles { display:flex; flex-direction:column; gap:clamp(.6rem,1.3vw,1rem); max-width:min(92vw,1000px); }
+.principle { background:rgba(67,97,238,.05); border:1px solid rgba(67,97,238,.25); border-radius:12px; padding:clamp(.7rem,1.5vw,1.1rem) clamp(1rem,2vw,1.5rem); display:grid; grid-template-columns:auto 1fr; gap:clamp(.6rem,1.3vw,1rem); align-items:baseline; }
+.principle .mark { color:var(--ok-green); font-weight:900; font-size:1.2em; }
+.principle .p-text { font-size:var(--body-size); color:var(--text-dark); line-height:1.5; }
+.principle .p-text b { color:var(--accent-blue-deep); }
+
+/* Dual audit */
+.dual-audit { display:grid; grid-template-columns:1fr 1fr; gap:clamp(.8rem,2vw,1.5rem); max-width:min(92vw,1100px); }
+.audit-col { border:1px solid var(--border); border-radius:12px; padding:clamp(.8rem,1.6vw,1.2rem); display:flex; flex-direction:column; gap:clamp(.4rem,1vw,.7rem); }
+.audit-col .col-title { font-weight:800; font-size:var(--h3-size); color:var(--accent-blue-deep); border-bottom:2px solid var(--rule); padding-bottom:.4rem; }
+.audit-col .col-title small { display:block; font-weight:400; font-size:var(--small-size); color:var(--text-mid); margin-top:.15rem; }
+.mini-v { display:grid; grid-template-columns:auto 1fr; gap:.5rem; align-items:baseline; font-size:var(--small-size); line-height:1.4; }
+.mini-v .vt { font-weight:700; }
+.mini-v.ok .vt{color:var(--ok-green)}.mini-v.amber .vt{color:var(--warn-amber)}.mini-v.red .vt{color:var(--err-red)}
+.mini-v .vd { color:var(--text-mid); }
+@media (max-width:720px){ .dual-audit{ grid-template-columns:1fr; } }
+
+/* Timeline */
+.timeline { width:min(92vw,1150px); border-collapse:collapse; font-size:var(--body-size); }
+.timeline th { text-align:left; padding:clamp(.5rem,1vw,.8rem) clamp(.6rem,1.2vw,1rem); font-size:var(--small-size); letter-spacing:.1em; text-transform:uppercase; color:var(--text-mid); border-bottom:2px solid var(--text-dark); }
+.timeline td { padding:clamp(.5rem,1vw,.8rem) clamp(.6rem,1.2vw,1rem); border-bottom:1px solid var(--rule); vertical-align:top; line-height:1.4; color:var(--text-dark); }
+.timeline tr:last-child td { border-bottom:none; }
+.timeline .stage { font-weight:800; white-space:nowrap; display:flex; align-items:center; gap:.5rem; }
+.timeline .stage::before { content:''; width:11px; height:11px; border-radius:50%; flex-shrink:0; }
+.timeline .s1 .stage::before{background:var(--stage-1)}.timeline .s2 .stage::before{background:var(--stage-2)}.timeline .s3 .stage::before{background:var(--stage-3)}.timeline .s4 .stage::before{background:var(--stage-4)}
+.timeline .when { font-family:var(--font-mono); font-size:var(--small-size); color:var(--accent-blue-deep); white-space:nowrap; }
+
+/* Checklist */
+.checklist-group { max-width:min(92vw,1000px); display:flex; flex-direction:column; gap:clamp(.5rem,1.1vw,.8rem); }
+.checklist-group .grp-title { font-weight:800; font-size:var(--h3-size); color:var(--text-dark); display:flex; align-items:center; gap:.5rem; }
+.checklist-group .grp-title.key { color:var(--accent-blue-deep); }
+.checklist { list-style:none; display:flex; flex-direction:column; gap:clamp(.3rem,.8vw,.55rem); }
+.checklist li { display:grid; grid-template-columns:auto 1fr; gap:.6rem; align-items:baseline; font-size:var(--body-size); color:var(--text-dark); line-height:1.45; }
+.checklist li::before { content:'✓'; color:var(--ok-green); font-weight:900; }
+.checklist .c-text strong { color:var(--accent-blue-deep); }
+
+/* Big quote */
+.bigquote { max-width:min(92vw,950px); display:flex; flex-direction:column; gap:var(--content-gap); }
+.bigquote .ql { font-family:var(--font-display); font-weight:800; font-size:clamp(1.3rem,3vw,2.2rem); line-height:1.3; color:var(--text-dark); letter-spacing:-.01em; }
+.bigquote .ql .num { color:var(--accent-blue); font-family:var(--font-mono); }
+.bigquote .ql .pick { color:var(--accent-blue); }
+.bigquote .qsub { font-size:var(--body-size); color:var(--text-mid); line-height:1.55; }
+.bigquote .qsub strong { color:var(--text-dark); }
+
+/* Q&A */
+.qa-list { display:flex; flex-direction:column; gap:clamp(.45rem,1vw,.75rem); max-width:min(92vw,1100px); }
+.qa { display:grid; grid-template-columns:auto 1fr; gap:clamp(.5rem,1.2vw,.9rem); align-items:baseline; font-size:clamp(.78rem,1.25vw,1rem); line-height:1.4; }
+.qa .q { font-weight:800; color:var(--accent-blue); font-family:var(--font-mono); }
+.qa .a-text .q-txt { font-weight:600; }
+.qa .a-text .arrow { color:var(--accent-blue); font-weight:700; }
+.qa .a-text strong { color:var(--accent-blue-deep); }
+
+/* Part1: study-card / goals / warn-banner */
+.study-card { background:var(--bg-soft); border:1px solid var(--border); border-radius:14px; padding:clamp(1.2rem,3vw,2.5rem); max-width:min(92vw,850px); display:flex; flex-direction:column; gap:var(--element-gap); }
+.study-card .link-pill { display:inline-flex; align-items:center; gap:.6rem; background:var(--bg-white); border:1px solid var(--accent-blue); color:var(--accent-blue-deep); padding:clamp(.5rem,1vw,.8rem) clamp(.9rem,1.8vw,1.4rem); border-radius:999px; font-weight:700; font-size:var(--body-size); text-decoration:none; align-self:flex-start; transition:all .2s ease; }
+.study-card .link-pill:hover { background:var(--accent-blue); color:var(--text-light); }
+.study-card .link-pill::before { content:'📎'; font-size:1.1em; }
+.study-card .reminder { font-size:var(--body-size); color:var(--text-mid); border-left:3px solid var(--accent-blue); padding-left:clamp(.75rem,1.5vw,1.2rem); line-height:1.5; }
+.study-card .reminder strong { color:var(--text-dark); }
+.goals-list { list-style:none; display:flex; flex-direction:column; gap:clamp(.55rem,1.2vw,1rem); counter-reset:goal; max-width:min(92vw,850px); }
+.goals-list li { counter-increment:goal; display:grid; grid-template-columns:clamp(2.2rem,4vw,3.2rem) 1fr; align-items:baseline; gap:clamp(.8rem,1.5vw,1.2rem); }
+.goals-list li::before { content:counter(goal,decimal-leading-zero); font-family:var(--font-mono); font-weight:700; color:var(--accent-blue); font-size:clamp(1rem,1.6vw,1.3rem); letter-spacing:.05em; }
+.goals-list .goal-text { font-size:var(--body-size); color:var(--text-dark); line-height:1.5; }
+.goals-list li strong { font-weight:700; background:linear-gradient(180deg,transparent 60%,rgba(67,97,238,.18) 60%); padding:0 .15em; }
+.warn-banner { background:var(--text-dark); color:var(--text-light); padding:clamp(.7rem,1.5vw,1.1rem) clamp(1rem,2vw,1.5rem); border-radius:8px; font-size:var(--body-size); font-weight:600; display:flex; align-items:center; gap:.8rem; max-width:min(92vw,900px); border-left:5px solid var(--accent-warn); }
+.warn-banner::before { content:'⚠'; color:var(--accent-warn); font-size:1.4em; font-weight:900; }
+
+/* Reveal */
+.reveal { opacity:0; transform:translateY(20px); transition:opacity var(--duration-normal) var(--ease-out-expo),transform var(--duration-normal) var(--ease-out-expo); }
+.slide.visible .reveal { opacity:1; transform:translateY(0); }
+.slide.visible .reveal:nth-child(1){transition-delay:.05s}.slide.visible .reveal:nth-child(2){transition-delay:.13s}.slide.visible .reveal:nth-child(3){transition-delay:.21s}.slide.visible .reveal:nth-child(4){transition-delay:.29s}.slide.visible .reveal:nth-child(5){transition-delay:.37s}.slide.visible .reveal:nth-child(6){transition-delay:.45s}.slide.visible .reveal:nth-child(7){transition-delay:.53s}
+
+/* Progress + chapter nav */
+.progress-bar { position:fixed; top:0; left:0; height:3px; background:var(--accent-blue); z-index:9999; transition:width .15s linear; width:0; }
+.chapter-nav { position:fixed; right:clamp(.6rem,1.4vw,1.3rem); top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:.35rem; z-index:9998; }
+.chapter-nav button { font-family:var(--font-mono); font-size:clamp(.58rem,.9vw,.72rem); font-weight:700; letter-spacing:.05em; padding:.32rem .55rem; border:0; border-radius:6px; background:rgba(10,10,10,.08); color:var(--text-mid); cursor:pointer; transition:all .2s ease; min-width:2.4rem; }
+.chapter-nav button:hover { background:rgba(67,97,238,.15); color:var(--accent-blue-deep); }
+.chapter-nav button.active { background:var(--accent-blue); color:#fff; }
+.chapter-nav.on-blue button { background:rgba(255,255,255,.2); color:rgba(255,255,255,.85); }
+.chapter-nav.on-blue button:hover { background:rgba(255,255,255,.35); color:#fff; }
+.chapter-nav.on-blue button.active { background:#fff; color:var(--accent-blue); }
+@media (max-height:480px){ .chapter-nav{ display:none; } }
+
+.keyboard-hint { position:fixed; bottom:clamp(.5rem,1.5vw,1.2rem); left:50%; transform:translateX(-50%); font-family:var(--font-mono); font-size:clamp(.65rem,.95vw,.8rem); color:var(--text-mid); background:rgba(255,255,255,.85); padding:.4rem 1rem; border-radius:999px; backdrop-filter:blur(8px); z-index:9997; opacity:0; animation:hintFade 1s .8s forwards,hintHide 1s 4s forwards; }
+@keyframes hintFade { to { opacity:1; } } @keyframes hintHide { to { opacity:0; pointer-events:none; } }
+
+/* Edit mode */
+.edit-hotzone { position:fixed; top:0; left:0; width:80px; height:80px; z-index:10000; cursor:pointer; }
+.edit-toggle { position:fixed; top:clamp(.8rem,1.5vw,1.2rem); left:clamp(.8rem,1.5vw,1.2rem); width:clamp(36px,4vw,44px); height:clamp(36px,4vw,44px); border-radius:50%; border:0; background:var(--text-dark); color:var(--text-light); font-size:1.1rem; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .3s ease,transform .2s ease,background .2s ease; z-index:10001; display:grid; place-items:center; box-shadow:0 4px 16px rgba(0,0,0,.2); }
+.edit-toggle.show, .edit-toggle.active { opacity:1; pointer-events:auto; } .edit-toggle.active { background:var(--accent-blue); } .edit-toggle:hover { transform:scale(1.1); }
+.edit-banner { position:fixed; top:clamp(.8rem,1.5vw,1.2rem); left:50%; transform:translateX(-50%) translateY(-300%); background:var(--accent-blue); color:var(--text-light); padding:.5rem 1.2rem; border-radius:999px; font-family:var(--font-mono); font-size:.75rem; letter-spacing:.15em; text-transform:uppercase; z-index:10002; transition:transform .35s var(--ease-out-expo); pointer-events:none; white-space:nowrap; }
+.edit-banner.active { transform:translateX(-50%) translateY(0); }
+body.edit-active [contenteditable="true"] { outline:1.5px dashed var(--accent-blue); outline-offset:4px; border-radius:2px; cursor:text; }
+body.edit-active [contenteditable="true"]:focus { outline-style:solid; background:rgba(67,97,238,.05); }
+
+/* 返回目录按钮（仅在 Part 视图显示） */
+.home-btn { position:fixed; right:clamp(.7rem,1.5vw,1.4rem); bottom:clamp(.7rem,1.5vw,1.4rem); display:none; align-items:center; gap:.4rem; background:var(--accent-blue); color:#fff; border:0; border-radius:999px; padding:clamp(.45rem,1vw,.6rem) clamp(.8rem,1.6vw,1.1rem); font-family:var(--font-body); font-size:clamp(.72rem,1.1vw,.9rem); font-weight:700; cursor:pointer; box-shadow:0 6px 20px rgba(67,97,238,.35); z-index:9996; transition:transform .2s ease,background .2s ease; }
+.home-btn:hover { transform:translateY(-2px); background:var(--accent-blue-deep); }
+.home-btn.show { display:inline-flex; }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" aria-hidden="true"></div>
+<nav class="chapter-nav" aria-label="章节导航">
+  <button data-goto="0" title="目录">目录</button>
+  <button data-goto="1" title="Part 1">P1</button>
+  <button data-goto="2" title="Part 2">P2</button>
+  <button data-goto="3" title="Part 3">P3</button>
+  <button data-goto="4" title="Part 4">P4</button>
+</nav>
+<button class="home-btn" id="homeBtn" title="返回目录 (Esc)">☰ 目录</button>
+<div class="keyboard-hint">← → 翻页 · F 全屏 · E 编辑 · 右侧跳章节</div>
+<div class="edit-hotzone" aria-hidden="true"></div>
+<button class="edit-toggle" id="editToggle" title="编辑模式 (E)" aria-label="切换编辑模式">✏️</button>
+<div class="edit-banner" id="editBanner">编辑模式 · Ctrl+S 保存导出</div>
+
+<!-- ============ SLIDE 0 · 目录 ============ -->
+<section class="slide toc-slide" data-section="0" data-on-blue-nav-no>
+  <div class="toc-head">
+    <div class="brand reveal" contenteditable="false">数字化中心 · 跨产品线 PM 培训</div>
+    <h1 class="reveal" contenteditable="false">AI+产品需求设计工具培训</h1>
+    <div class="meta reveal" contenteditable="false">
+      <span><b>讲师</b> 何旭</span>
+      <span><b>时间</b> 2026-05-25 周一 16:00–18:00</span>
+      <span><b>时长</b> 约 100 min</span>
+    </div>
+  </div>
+  <div class="toc-selfstudy reveal" contenteditable="false">
+    <span><b>Part 1 · 安装会后自取</b></span>
+    <span>Claude Code 安装 + 阿里云百炼 apikey —— 会上不讲，培训后自取文档自己装；装的时候不清楚找王誉博。</span>
+    <a href="https://swn7zpxv453.feishu.cn/wiki/Ki0Ewd2FHiHJtMkDgVpc8dCln1d" target="_blank" rel="noopener">安装文档 ↗</a>
+  </div>
+  <div class="toc-grid reveal">
+    <button class="toc-card" data-goto="1">
+      <div class="tc-top"><span class="tc-no">01</span><span class="tc-time">开场 · 5 min</span></div>
+      <div class="tc-title" contenteditable="false">引导话术</div>
+      <div class="tc-desc" contenteditable="false">vibe coding 背景、交付物变更、今天会聊到的 5 件事</div>
+    </button>
+    <button class="toc-card" data-goto="2">
+      <div class="tc-top"><span class="tc-no">02</span><span class="tc-time">43 min</span></div>
+      <div class="tc-title" contenteditable="false">在 Claude Code 中写 PRD</div>
+      <div class="tc-desc" contenteditable="false">自然语言基础、装 skill、brainstorming、PRD 审核迭代</div>
+    </button>
+    <button class="toc-card" data-goto="3">
+      <div class="tc-top"><span class="tc-no">03</span><span class="tc-time">32 min</span></div>
+      <div class="tc-title" contenteditable="false">UX 小助手出高保真原型</div>
+      <div class="tc-desc" contenteditable="false">ux-helper、把 PRD 变原型、稳定出品、发布上线</div>
+    </button>
+    <button class="toc-card" data-goto="4">
+      <div class="tc-top"><span class="tc-no">04</span><span class="tc-time">10 min</span></div>
+      <div class="tc-title" contenteditable="false">未来蓝图与时间表</div>
+      <div class="tc-desc" contenteditable="false">部门试点、审核节点、推进时间表、Q&amp;A</div>
+    </button>
+  </div>
+</section>
+
+<!-- ============ PART 1 ============ -->
+<section class="slide divider-slide" data-section="1" data-on-blue-nav>
+  <div class="accent-block"></div>
+  <div class="part-no reveal" contenteditable="false">Part 1</div>
+  <h1 class="reveal" contenteditable="false">引导话术</h1>
+  <div class="sub reveal" contenteditable="false">💡 记住：为什么做这件事 · 为什么交付物要变</div>
+  <div class="timebox reveal" contenteditable="false">开场 5 min</div>
+</section>
+
+<section class="slide content-slide" data-section="1">
+  <div class="slide-meta">Part 1 · 怎么听</div>
+  <div class="slide-num">地图</div>
+  <div class="kicker reveal" contenteditable="false">今天怎么听</div>
+  <h2 class="reveal" contenteditable="false">如果今天只带走一件事</h2>
+  <div class="callout reveal" contenteditable="false"><strong>PM 从「写文档交给研发」，变成「和 AI 一起把需求设计出来」。</strong></div>
+  <ul class="bullets reveal" contenteditable="false">
+    <li><span class="b-text"><strong>Part 1</strong>　为什么做这件事 · 为什么交付物要变</span></li>
+    <li><span class="b-text"><strong>Part 2</strong>　在 Claude Code 里写 PRD：和 AI 对需求 → 审核</span></li>
+    <li><span class="b-text"><strong>Part 3</strong>　UX 小助手把 PRD 变高保真原型 → 上线</span></li>
+    <li><span class="b-text"><strong>Part 4</strong>　未来：审核节点进飞书项目 · 你要准备什么</span></li>
+  </ul>
+  <div class="callout reveal" contenteditable="false">👋 没参与前期的同事不用担心——今天<strong>从「为什么」讲起</strong>，不需要背景也能跟上。</div>
+</section>
+
+<section class="slide content-slide" data-section="1">
+  <div class="slide-meta">Part 1 · 背景</div>
+  <div class="slide-num">vibe coding</div>
+  <div class="kicker reveal" contenteditable="false">这场培训发生在什么大背景下</div>
+  <h2 class="reveal" contenteditable="false">中心正在推进 <span style="color:var(--accent-blue)">vibe coding</span> 提升上线效率</h2>
+  <div class="accent-line reveal"></div>
+  <div class="pipeline reveal" contenteditable="false">PM 写 PRD  <span class="arrow">──▶</span>  下游 AI 写代码  <span class="arrow">──▶</span>  上线
+   ▲                ▲
+   │                │
+<span class="tool">你写的细致程度    决定 AI 跑得准不准</span></div>
+  <div class="callout reveal" contenteditable="false"><strong>为什么？</strong> 人和人之间有大量「约定俗成」的上下文，AI 不知道——所以 <strong>PRD 写得详不详尽，直接决定下游 AI 跑得准不准</strong>。产品作为最上游，要用 AI 工具同时保质量和效率。</div>
+</section>
+
+<section class="slide content-slide" data-section="1">
+  <div class="slide-meta">Part 1 · 交付物</div>
+  <div class="slide-num">交付物变更</div>
+  <div class="kicker reveal" contenteditable="false">关键事实</div>
+  <h2 class="reveal" contenteditable="false">产品交付物已经变了</h2>
+  <div class="accent-line reveal"></div>
+  <table class="cmp-table reveal">
+    <thead><tr><th contenteditable="false">之前</th><th class="highlight" contenteditable="false">现在 / 试点中</th></tr></thead>
+    <tbody>
+      <tr><td contenteditable="false">PRD 飞书文档</td><td class="highlight" contenteditable="false"><strong>PRD.md 文档 + HTML 高保真原型</strong></td></tr>
+      <tr><td contenteditable="false">给下游人看</td><td class="highlight" contenteditable="false">给下游 <strong>人 + AI</strong> 看</td></tr>
+      <tr><td contenteditable="false">UX 同事人肉画图</td><td class="highlight" contenteditable="false">后台界面 <strong>由 AI 按设计规范生成</strong>（UX 维护规范）</td></tr>
+    </tbody>
+  </table>
+  <div class="callout reveal" contenteditable="false"><strong>为什么非变不可？</strong> 以前交付物只给下游的<strong>人</strong>看；现在要<strong>同时给下游的 AI 看</strong>——AI 读不懂飞书里的潜台词，所以变成 PRD.md（机器可读）+ HTML 高保真原型（直接能看能点）。这不是设想，<strong>个别同学已经在这么交付</strong>了。</div>
+</section>
+
+<section class="slide content-slide" data-section="1">
+  <div class="slide-meta">Part 1 · 安装</div>
+  <div class="slide-num">关于安装</div>
+  <div class="kicker reveal" contenteditable="false">关于安装</div>
+  <h2 class="reveal" contenteditable="false">Part 1 · 安装会后自取</h2>
+  <div class="accent-line reveal"></div>
+  <div class="study-card reveal">
+    <div contenteditable="false" style="font-size:var(--body-size);color:var(--text-mid);">安装文档（培训后自取）：</div>
+    <a class="link-pill" href="https://swn7zpxv453.feishu.cn/wiki/Ki0Ewd2FHiHJtMkDgVpc8dCln1d" target="_blank" rel="noopener">Claude Code 安装 + 阿里云百炼 apikey</a>
+    <div class="reminder" contenteditable="false"><strong>今天以看演示为主，不要求会前装好。</strong><br>文档培训后发，大家自己照着装；装的时候不清楚 <strong>找王誉博</strong>（他对安装更熟）。<br>演示我用终端——Claude Code 跑在终端里，iTerm2 / cmux 等都行，也支持 VSCode / Cursor 这类带终端的 IDE。</div>
+  </div>
+</section>
+
+<section class="slide content-slide" data-section="1">
+  <div class="slide-meta">Part 1 · 目标</div>
+  <div class="slide-num">今天聊什么</div>
+  <div class="kicker reveal" contenteditable="false">今天想跟大家分享的</div>
+  <h2 class="reveal" contenteditable="false">5 件事 · 1 句话总结</h2>
+  <div class="accent-line reveal"></div>
+  <ol class="goals-list reveal">
+    <li><span class="goal-text" contenteditable="false">用 <strong>自然语言</strong> 操作 Claude Code（不是写一长串 prompt）</span></li>
+    <li><span class="goal-text" contenteditable="false">用 <strong>brainstorming skill</strong> 跟 AI 对需求（像我跟它对培训稿那样）</span></li>
+    <li><span class="goal-text" contenteditable="false">用 <strong>prd-review-kit</strong> 让 AI 审你的 PRD（AI 友好的标准）</span></li>
+    <li><span class="goal-text" contenteditable="false">用 <strong>ux-helper</strong> 让 PRD.md 自动变成高保真原型</span></li>
+    <li><span class="goal-text" contenteditable="false">用 <strong>git push</strong> 把原型发到在线访问</span></li>
+  </ol>
+  <div class="warn-banner reveal" contenteditable="false">后续会接入飞书项目，PRD + UX 两道审核节点把关，纳入产品质量考核</div>
+</section>
+<!-- ============ PART 2 ============ -->
+<section class="slide divider-slide" data-section="2" data-on-blue-nav>
+  <div class="accent-block"></div>
+  <div class="part-no reveal" contenteditable="false">Part 2</div>
+  <h1 class="reveal" contenteditable="false">在 Claude Code 中写 PRD</h1>
+  <div class="sub reveal" contenteditable="false">💡 记住：和 AI 对需求、让 AI 审 PRD（从打开终端到拿到审核结论）</div>
+  <div class="timebox reveal" contenteditable="false">预计 43 min · 16:05 – 16:48</div>
+</section>
+
+<section class="slide divider-slide" data-section="2" data-on-blue-nav>
+  <div class="accent-block"></div>
+  <div class="part-no reveal" contenteditable="false">Part 2.0</div>
+  <h1 class="reveal" contenteditable="false">Claude Code 自然语言基础</h1>
+  <div class="timebox reveal" contenteditable="false">7 min · 16:05 – 16:12</div>
+</section>
+
+<section class="slide content-slide" data-section="2">
+  <div class="slide-meta">Part 2.0</div>
+  <div class="slide-num">基础认知</div>
+  <div class="kicker reveal" contenteditable="false">先建立一个认知</div>
+  <h2 class="reveal" contenteditable="false">Claude Code 跟 ChatGPT 有什么不一样</h2>
+  <div class="accent-line reveal"></div>
+  <table class="cmp-table reveal">
+    <thead><tr><th contenteditable="false"></th><th contenteditable="false">ChatGPT / 通义网页版</th><th class="highlight" contenteditable="false">Claude Code</th></tr></thead>
+    <tbody>
+      <tr><th contenteditable="false">位置</th><td contenteditable="false">浏览器</td><td class="highlight" contenteditable="false">你的终端（命令行）</td></tr>
+      <tr><th contenteditable="false">能干什么</th><td contenteditable="false">聊天、给你文字答复</td><td class="highlight" contenteditable="false">读你的文件、改文件、跑命令、装东西</td></tr>
+      <tr><th contenteditable="false">典型场景</th><td contenteditable="false">问问题</td><td class="highlight" contenteditable="false">让它做事</td></tr>
+    </tbody>
+  </table>
+  <div class="callout reveal" contenteditable="false">你不是在跟一个聊天机器人对话，<strong>是在跟一个能动手做事的助手对话</strong>。</div>
+</section>
+
+<section class="slide content-slide" data-section="2">
+  <div class="slide-meta">Part 2.0</div>
+  <div class="slide-num">现场演示</div>
+  <div class="kicker reveal" contenteditable="false">现场演示</div>
+  <h2 class="reveal" contenteditable="false">让它读一个文件</h2>
+  <div class="terminal reveal" contenteditable="false">
+    <div class="bar"><span class="d r"></span><span class="d y"></span><span class="d g"></span><span class="tt">~ — claude</span></div>
+    <div class="body"><span class="ps">$</span> <span class="cmd">claude</span>
+
+<span class="comment"># 你输入：</span>
+读一下 ~/Downloads 里最新的那个 csv 文件，
+告诉我有多少行、有哪些列</div>
+  </div>
+  <ul class="bullets reveal" contenteditable="false">
+    <li><span class="b-text">它会自己跑 <code>ls -la ~/Downloads</code> 找出最新文件</span></li>
+    <li><span class="b-text">跑 <code>head</code> 看列名、跑 <code>wc -l</code> 数行</span></li>
+    <li><span class="b-text">给你一段总结——<strong>它自己决定要跑哪几个命令</strong></span></li>
+  </ul>
+</section>
+
+<section class="slide content-slide" data-section="2">
+  <div class="slide-meta">Part 2.0</div>
+  <div class="slide-num">用法</div>
+  <div class="kicker reveal" contenteditable="false">自然语言 = 你说的就是你想要的</div>
+  <h2 class="reveal" contenteditable="false">把 AI 当队友，不是当搜索引擎</h2>
+  <div class="rw-grid reveal">
+    <div class="rw-card bad"><div class="tag" contenteditable="false">✗ 错误的姿势</div><div class="quote" contenteditable="false">"给我一段 React 代码，能列出选品池的表格"</div></div>
+    <div class="rw-card good"><div class="tag" contenteditable="false">✓ 正确的姿势</div><div class="quote" contenteditable="false">"recommend-admin-prototype 里的 PoolsListPage，加载有点慢，能不能看看为啥？"</div></div>
+  </div>
+  <div class="callout reveal" contenteditable="false">第一种把"答案"扔回你，要你自己拼；第二种它会去<strong>读文件、查代码、给你定位 + 解决方案</strong>。</div>
+</section>
+
+<section class="slide divider-slide" data-section="2" data-on-blue-nav>
+  <div class="accent-block"></div>
+  <div class="part-no reveal" contenteditable="false">Part 2.1</div>
+  <h1 class="reveal" contenteditable="false">自然语言装插件和 skill</h1>
+  <div class="timebox reveal" contenteditable="false">6 min · 16:12 – 16:18</div>
+</section>
+
+<section class="slide content-slide" data-section="2">
+  <div class="slide-meta">Part 2.1</div>
+  <div class="slide-num">工具</div>
+  <div class="kicker reveal" contenteditable="false">我们要用的三套东西</div>
+  <h2 class="reveal" contenteditable="false">三个外挂 · 同一种装法</h2>
+  <div class="accent-line reveal"></div>
+  <table class="cmp-table reveal">
+    <thead><tr><th contenteditable="false">名字</th><th contenteditable="false">作用</th><th contenteditable="false">来源</th></tr></thead>
+    <tbody>
+      <tr><th contenteditable="false">Superpowers 插件</th><td contenteditable="false">通用 skill，含 brainstorming / writing-plans</td><td contenteditable="false">GitHub 仓库</td></tr>
+      <tr><th contenteditable="false">ux-helper</th><td contenteditable="false">茶百道 antd 设计规范 skill</td><td contenteditable="false">github.com/chabaidao-growth/ux-helper</td></tr>
+      <tr><th contenteditable="false">prd-review-kit</th><td contenteditable="false">PRD 审核工作流 skill</td><td contenteditable="false">github.com/chabaidao-growth/prd-review-kit</td></tr>
+    </tbody>
+  </table>
+  <div class="callout reveal" contenteditable="false">三个都是同一个模式：<strong>把 GitHub 地址扔给 AI，让它自己装</strong>。</div>
+</section>
+
+<section class="slide content-slide" data-section="2">
+  <div class="slide-meta">Part 2.1</div>
+  <div class="slide-num">现场演示</div>
+  <div class="kicker reveal" contenteditable="false">现场演示</div>
+  <h2 class="reveal" contenteditable="false">让 AI 自己装</h2>
+  <div class="terminal reveal" contenteditable="false">
+    <div class="bar"><span class="d r"></span><span class="d y"></span><span class="d g"></span><span class="tt">training-demo — claude</span></div>
+    <div class="body"><span class="num">1.</span> 帮我从 github.com/<span class="str">&lt;superpowers 仓库地址&gt;</span> 装一下 Superpowers 插件
+
+<span class="num">2.</span> 帮我从 github.com/chabaidao-growth/ux-helper 装 v0.5.0 到当前项目
+
+<span class="num">3.</span> 帮我从 github.com/chabaidao-growth/prd-review-kit 装 prd-review-kit</div>
+  </div>
+  <ul class="bullets reveal" contenteditable="false">
+    <li><span class="b-text">它自己去 GitHub 查 README</span></li>
+    <li><span class="b-text">跟你确认要跑什么命令（<code>npx</code> / <code>git clone</code>），你按 y</span></li>
+    <li><span class="b-text">跑完报告"装好了，下次你可以这样用它…"</span></li>
+  </ul>
+</section>
+
+<section class="slide content-slide" data-section="2">
+  <div class="slide-meta">Part 2.1</div>
+  <div class="slide-num">结果</div>
+  <div class="kicker reveal" contenteditable="false">三个 skill 装完之后</div>
+  <h2 class="reveal" contenteditable="false">本质就是几个文件夹</h2>
+  <div class="filetree reveal" contenteditable="false"><span class="dir">.claude/</span>
+├── <span class="dir">plugins/</span>
+│   └── <span class="dir">superpowers/</span>         <span class="note">← 通用工具集（brainstorming 在这）</span>
+└── <span class="dir">skills/</span>
+    ├── <span class="dir">ux-helper/</span>           <span class="note">← 茶百道 antd 设计规范</span>
+    │   ├── <span class="file">SKILL.md</span>         <span class="note">← 七章强制规则</span>
+    │   └── <span class="dir">references/</span>      <span class="note">← antd token / 组件 / 布局</span>
+    └── <span class="dir">prd-review-kit/</span>      <span class="note">← PRD 审核标准</span>
+        ├── <span class="file">SKILL.md</span>
+        └── <span class="dir">references/</span></div>
+  <div class="callout reveal" contenteditable="false"><strong>关键认知</strong>：skill = 一份 AI 做这类活时会自动读的"工作手册"，不是黑盒，能打开看、能改。</div>
+</section>
+
+<section class="slide divider-slide" data-section="2" data-on-blue-nav>
+  <div class="accent-block"></div>
+  <div class="part-no reveal" contenteditable="false">Part 2.2 · 今天的翻转点</div>
+  <h1 class="reveal" contenteditable="false">用 brainstorming skill 对需求</h1>
+  <div class="sub reveal" contenteditable="false">从"写完美 prompt"到"和 AI 一起想清楚"</div>
+  <div class="timebox reveal" contenteditable="false">15 min · 16:18 – 16:33</div>
+</section>
+
+<section class="slide content-slide" data-section="2">
+  <div class="slide-meta">Part 2.2</div>
+  <div class="slide-num">真实例子</div>
+  <div class="kicker reveal" contenteditable="false">一个真实例子</div>
+  <h2 class="reveal" contenteditable="false">我跟 AI 对今天这个培训稿</h2>
+  <div class="accent-line reveal"></div>
+  <ul class="bullets reveal" contenteditable="false">
+    <li><span class="b-text">我说"做个培训" —— AI <strong>没动手</strong></span></li>
+    <li><span class="b-text">它反问了 5 轮：受众？产出形态？听众基线？演示案例？技术形态？</span></li>
+    <li><span class="b-text">每轮我回答后，它把答案沉淀到大纲里</span></li>
+    <li><span class="b-text">最后产出一份<strong>结构清晰、风险已识别</strong>的完整大纲</span></li>
+  </ul>
+  <div class="callout reveal" contenteditable="false">这就是 <strong>brainstorming skill</strong> 干的事——<strong>不让你一次性扔模糊需求</strong>。（现场打开对话节选 PDF）</div>
+</section>
+
+<section class="slide content-slide" data-section="2">
+  <div class="slide-meta">Part 2.2</div>
+  <div class="slide-num">现场演示</div>
+  <div class="kicker reveal" contenteditable="false">现场演示 · 用 brainstorming 对真实需求</div>
+  <h2 class="reveal" contenteditable="false">一句糙话，让 AI 跟你来回对</h2>
+  <div class="say reveal" contenteditable="false">
+    <span class="who">PM 视角的需求</span>
+    现在策略组合多了之后我找不到，能不能在列表上方加个搜索框按名称搜，再加个状态下拉筛选只看在用的？
+  </div>
+  <div class="terminal reveal" contenteditable="false">
+    <div class="bar"><span class="d r"></span><span class="d y"></span><span class="d g"></span><span class="tt">recommend-admin-prototype — claude</span></div>
+    <div class="body"><span class="ps">$</span> <span class="cmd">cd ~/recommend-admin-prototype && claude</span>
+
+请用 brainstorming skill 跟我对一下这个需求：
+<span class="comment">[上面那段话]</span></div>
+  </div>
+</section>
+
+<section class="slide content-slide" data-section="2">
+  <div class="slide-meta">Part 2.2</div>
+  <div class="slide-num">关键认知</div>
+  <div class="kicker reveal" contenteditable="false">关键认知</div>
+  <h2 class="reveal" contenteditable="false">brainstorm 跟"提示词工程"的区别</h2>
+  <div class="accent-line reveal"></div>
+  <table class="cmp-table reveal">
+    <thead><tr><th contenteditable="false"></th><th contenteditable="false">提示词工程</th><th class="highlight" contenteditable="false">brainstorming</th></tr></thead>
+    <tbody>
+      <tr><th contenteditable="false">你扔的东西</th><td contenteditable="false">精心打磨的长 prompt</td><td class="highlight" contenteditable="false">一句糙话</td></tr>
+      <tr><th contenteditable="false">AI 干什么</th><td contenteditable="false">按你写好的扮演角色</td><td class="highlight" contenteditable="false">反问、澄清、对齐</td></tr>
+      <tr><th contenteditable="false">谁负责想清楚</th><td contenteditable="false">你</td><td class="highlight" contenteditable="false"><strong>你和 AI 一起</strong></td></tr>
+      <tr><th contenteditable="false">适合谁</th><td contenteditable="false">重复性任务</td><td class="highlight" contenteditable="false"><strong>PM 写需求</strong></td></tr>
+    </tbody>
+  </table>
+  <div class="callout reveal" contenteditable="false">PM 要学的不是"怎么写好的 prompt"——<strong>是"怎么和 AI 一起把模糊想法想清楚"</strong>。</div>
+</section>
+
+<section class="slide divider-slide" data-section="2" data-on-blue-nav>
+  <div class="accent-block"></div>
+  <div class="part-no reveal" contenteditable="false">Part 2.3</div>
+  <h1 class="reveal" contenteditable="false">产 PRD + Hermes 审核 + 迭代</h1>
+  <div class="timebox reveal" contenteditable="false">15 min · 16:33 – 16:48</div>
+</section>
+
+<section class="slide content-slide" data-section="2">
+  <div class="slide-meta">Part 2.3</div>
+  <div class="slide-num">产 PRD</div>
+  <div class="kicker reveal" contenteditable="false">brainstorm 完了之后</div>
+  <h2 class="reveal" contenteditable="false">让 AI 产出 PRD 增量</h2>
+  <div class="terminal reveal" contenteditable="false">
+    <div class="bar"><span class="d r"></span><span class="d y"></span><span class="d g"></span><span class="tt">recommend-admin-prototype — claude</span></div>
+    <div class="body">基于刚才对齐的需求，给我产出一份 PRD 增量草稿，
+追加到 PRD.md 里作为新的版本节。
+
+PRD 章节结构有两种参考来源，任选其一（或都用）：
+<span class="comment">- Superpowers 的 writing-plans / writing-clearly skill</span>
+<span class="comment">- prd-review-kit/references/ 里的章节标准</span></div>
+  </div>
+  <div class="callout reveal" contenteditable="false">你不用记 PRD 该有哪些章节——<strong>让 AI 参考一份现成的标准</strong>就行，prd-review-kit 的 references 就是真相之源。</div>
+</section>
+
+<section class="slide content-slide" data-section="2">
+  <div class="slide-meta">Part 2.3</div>
+  <div class="slide-num">真源</div>
+  <div class="kicker reveal" contenteditable="false">两份文档 · 各司其职</div>
+  <h2 class="reveal" contenteditable="false">PRD.md 是真源 · 飞书是过渡期镜像</h2>
+  <table class="cmp-table reveal">
+    <thead><tr><th contenteditable="false"></th><th class="highlight" contenteditable="false">PRD.md（仓库内）</th><th contenteditable="false">飞书 PRD 文档</th></tr></thead>
+    <tbody>
+      <tr><th contenteditable="false">定位</th><td class="highlight" contenteditable="false"><strong>Source of truth · 新交付物</strong></td><td contenteditable="false">过渡期 review mirror</td></tr>
+      <tr><th contenteditable="false">谁要看</th><td class="highlight" contenteditable="false">下游 AI coding 直接读</td><td contenteditable="false">评审人 + Hermes 审核 bot</td></tr>
+      <tr><th contenteditable="false">谁更新</th><td class="highlight" contenteditable="false">Claude Code 在仓库里改</td><td contenteditable="false">从 PRD.md 同步过去</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn reveal" contenteditable="false"><strong>方向是单向的</strong>：PRD.md → 飞书镜像。不要在飞书直接改 PRD 然后忘了同步回 PRD.md。</div>
+</section>
+
+<section class="slide content-slide" data-section="2">
+  <div class="slide-meta">Part 2.3</div>
+  <div class="slide-num">审核</div>
+  <div class="kicker reveal" contenteditable="false">跑 prd-review-kit 审核</div>
+  <h2 class="reveal" contenteditable="false">在飞书里找 Hermes bot</h2>
+  <div class="accent-line reveal"></div>
+  <ol class="steps reveal" contenteditable="false">
+    <li><span class="step-text">飞书里搜「Hermes」找到 bot，打开私聊</span></li>
+    <li><span class="step-text">发消息：<code>审核这个 PRD：https://…feishu.cn/docx/xxxxx</code></span></li>
+    <li><span class="step-text">Hermes 读取飞书 PRD → 对照标准 → 输出三档结论</span></li>
+    <li><span class="step-text">结论自动回写到飞书 PRD 顶部表格</span></li>
+  </ol>
+  <div class="screenshot-ph reveal" contenteditable="false"><span class="icon">📸</span>审核结果截图占位 · 5/24 checklist 里准备（黄/绿各一张）</div>
+</section>
+
+<section class="slide content-slide" data-section="2">
+  <div class="slide-meta">Part 2.3</div>
+  <div class="slide-num">三档结论</div>
+  <div class="kicker reveal" contenteditable="false">prd-review-kit 三档审核结论</div>
+  <h2 class="reveal" contenteditable="false">合格 / 需优化 / 需重写</h2>
+  <div class="verdicts reveal">
+    <div class="verdict ok"><div class="badge">🟢</div><div class="v-body"><div class="v-title" contenteditable="false">合格</div><div class="v-desc" contenteditable="false">结构完整、逻辑闭环 → 直接走研发评审</div></div></div>
+    <div class="verdict amber"><div class="badge">🟡</div><div class="v-body"><div class="v-title" contenteditable="false">需优化</div><div class="v-desc" contenteditable="false">主线 OK，细节缺失（缺校验 / 空状态）→ 补 1-2 处再提交</div></div></div>
+    <div class="verdict red"><div class="badge">🔴</div><div class="v-body"><div class="v-title" contenteditable="false">需重写</div><div class="v-desc" contenteditable="false">结构缺失、范围模糊、配置项不全 → 回到 brainstorm 重新对齐</div></div></div>
+  </div>
+  <div class="callout reveal" contenteditable="false">审核结论<strong>自动回写到飞书 PRD 顶部</strong>留痕——研发评审时一看就知道迭代过几轮。</div>
+</section>
+
+<section class="slide content-slide" data-section="2">
+  <div class="slide-meta">Part 2 · 小结</div>
+  <div class="slide-num">summary</div>
+  <div class="kicker reveal" contenteditable="false">Part 2 小结</div>
+  <h2 class="reveal" contenteditable="false">几点我自己的体会</h2>
+  <div class="accent-line reveal"></div>
+  <ol class="takeaways reveal" contenteditable="false">
+    <li><span class="t-text">装 skill = <strong>一句话告诉 AI</strong></span></li>
+    <li><span class="t-text">写 PRD ≠ 自己闷头写，<strong>先 brainstorm</strong></span></li>
+    <li><span class="t-text">写完不直接提交，<strong>先让 prd-review-kit 自审</strong></span></li>
+    <li><span class="t-text">审核结论会留痕，是后续工作的基础</span></li>
+  </ol>
+  <div class="callout reveal" contenteditable="false"><strong>接下来 Part 3</strong>：PRD 已经审过了——怎么变成可演示的高保真原型？</div>
+</section>
+<!-- ============ PART 3 ============ -->
+<section class="slide divider-slide" data-section="3" data-on-blue-nav>
+  <div class="accent-block"></div>
+  <div class="part-no reveal" contenteditable="false">Part 3</div>
+  <h1 class="reveal" contenteditable="false">UX 小助手出高保真原型</h1>
+  <div class="sub reveal" contenteditable="false">💡 记住：描述功能，ux-helper 自动出高保真原型 → 上线</div>
+  <div class="timebox reveal" contenteditable="false">预计 32 min · 16:48 – 17:20</div>
+</section>
+
+<section class="slide divider-slide" data-section="3" data-on-blue-nav>
+  <div class="accent-block"></div>
+  <div class="part-no reveal" contenteditable="false">Part 3A</div>
+  <h1 class="reveal" contenteditable="false">ux-helper 介绍 + 接续出原型</h1>
+  <div class="timebox reveal" contenteditable="false">20 min · 16:48 – 17:08</div>
+</section>
+
+<section class="slide content-slide" data-section="3">
+  <div class="slide-meta">Part 3A</div>
+  <div class="slide-num">一句话</div>
+  <div class="kicker reveal" contenteditable="false">ux-helper 是什么</div>
+  <h2 class="reveal" contenteditable="false">把 UX 同事的脑子，装进 AI</h2>
+  <div class="def-card reveal">
+    <div class="big" contenteditable="false">茶百道内部的 <span class="hl">antd 设计规范</span>，被打包成一个 Claude Code skill。</div>
+    <div class="metarow" contenteditable="false">
+      <span>出品：<b>雷斯岸</b> 带的 UI 小组（数字化中心）</span>
+      <span>仓库：<b>github.com/chabaidao-growth/ux-helper</b> · v0.5.0</span>
+    </div>
+    <div class="install" contenteditable="false">npx --yes ux-helper@github:chabaidao-growth/ux-helper#v0.5.0 init</div>
+  </div>
+  <div class="callout reveal" contenteditable="false">它不是新发明一套 UI 框架——是把已定下的 antd 规范变成 <strong>AI 看得懂的工作手册</strong>，以后所有 PM 出原型 AI 都按它来。</div>
+</section>
+
+<section class="slide content-slide" data-section="3">
+  <div class="slide-meta">Part 3A</div>
+  <div class="slide-num">结构</div>
+  <div class="kicker reveal" contenteditable="false">ux-helper 内部结构</div>
+  <h2 class="reveal" contenteditable="false">七章规则 + 五份参考资料</h2>
+  <div class="filetree reveal" contenteditable="false"><span class="dir">.claude/skills/ux-helper/</span>
+├── <span class="file">SKILL.md</span>                       <span class="note">← 七章强制规则（主入口）</span>
+└── <span class="dir">references/</span>
+    ├── <span class="file">antd-design-tokens.md</span>      <span class="note">← 色板 / 间距 / 字号</span>
+    ├── <span class="file">antd-components.md</span>         <span class="note">← 组件选择规范</span>
+    ├── <span class="file">antd-layout-navigation.md</span>  <span class="note">← 布局 / 侧边导航 / 面包屑</span>
+    ├── <span class="file">antd-page-patterns.md</span>      <span class="note">← 列表 / 编辑 / 详情 / 看板范式</span>
+    └── <span class="file">project-initialization.md</span>  <span class="note">← 工程初始化</span></div>
+  <div class="callout reveal" contenteditable="false">七章规则的精神：<strong>别瞎发明，按 antd 默认值来</strong>——组件不自造、主题不改、间距用网格、颜色用 token。</div>
+</section>
+
+<section class="slide divider-slide" data-section="3" data-on-blue-nav>
+  <div class="accent-block"></div>
+  <div class="part-no reveal" contenteditable="false">🎤 交接</div>
+  <h1 class="reveal" contenteditable="false">有请 UI 小组</h1>
+  <div class="sub reveal" contenteditable="false">思岸带 ux-helper 的实际 case 演示 + 版本规划</div>
+  <div class="timebox reveal" contenteditable="false">UI 小组分享 · 时长由思岸把握</div>
+</section>
+
+<section class="slide content-slide" data-section="3">
+  <div class="slide-meta">Part 3A</div>
+  <div class="slide-num">现场演示</div>
+  <div class="kicker reveal" contenteditable="false">接续 Part 2 · 把 PRD 变成原型代码</div>
+  <h2 class="reveal" contenteditable="false">一句话，让 AI 改页面</h2>
+  <div class="terminal reveal" contenteditable="false">
+    <div class="bar"><span class="d r"></span><span class="d y"></span><span class="d g"></span><span class="tt">recommend-admin-prototype — claude</span></div>
+    <div class="body">基于 PRD.md 里 v3.3 节新增的需求，按 ux-helper 规范，
+改 src/pages/CombinationsListPage.tsx：
+<span class="comment">- 列表顶部加搜索框 + 状态筛选下拉</span>
+<span class="comment">- 默认筛选「启用」</span>
+<span class="comment">- 搜索条件同步到 URL</span></div>
+  </div>
+  <ul class="bullets reveal" contenteditable="false">
+    <li><span class="b-text">AI 先读 <code>SKILL.md</code> 和 <code>antd-page-patterns.md</code> 找列表页范式</span></li>
+    <li><span class="b-text">读现有 <code>CombinationsListPage.tsx</code> → 改代码（&lt; 50 行）</span></li>
+    <li><span class="b-text">跑 <code>npm run dev</code> 自验 → 浏览器看效果</span></li>
+  </ul>
+</section>
+
+<section class="slide content-slide" data-section="3">
+  <div class="slide-meta">Part 3A</div>
+  <div class="slide-num">秘诀</div>
+  <div class="kicker reveal" contenteditable="false">稳定出品的三个秘诀</div>
+  <h2 class="reveal" contenteditable="false">出品不稳？不是 prompt 问题，是规范问题</h2>
+  <div class="secrets reveal">
+    <div class="secret"><div class="s-body"><div class="s-title" contenteditable="false">永远先让 AI 读 SKILL.md</div><div class="s-desc" contenteditable="false">不放心就说一句「先 review 一遍 ux-helper 的规则再动手」</div></div></div>
+    <div class="secret"><div class="s-body"><div class="s-title" contenteditable="false">给约束，不给代码</div><div class="s-desc" contenteditable="false"><span class="bad">✗</span> "用 Input.Search 加搜索框，placeholder 是…" &nbsp; <span class="good">✓</span> "顶部加搜索能力，按 ux-helper 列表页范式"</div></div></div>
+    <div class="secret"><div class="s-body"><div class="s-title" contenteditable="false">出问题先回去看 references</div><div class="s-desc" contenteditable="false">先看是不是规范本身没说清楚。<strong>规范变了，AI 行为就变了</strong></div></div></div>
+  </div>
+  <div class="callout reveal" contenteditable="false">某条规则有问题？给雷斯岸的 UI 小组提 issue。<strong>规范进化一次，所有 PM 的产出质量提一次</strong>——这才是杠杆。</div>
+</section>
+
+<section class="slide content-slide" data-section="3">
+  <div class="slide-meta">Part 3A</div>
+  <div class="slide-num">PM 杠杆</div>
+  <div class="kicker reveal" contenteditable="false">关键认知</div>
+  <h2 class="reveal" contenteditable="false">ux-helper 给 PM 的杠杆</h2>
+  <div class="accent-line reveal"></div>
+  <table class="cmp-table reveal">
+    <thead><tr><th contenteditable="false">没有 ux-helper</th><th class="highlight" contenteditable="false">有 ux-helper</th></tr></thead>
+    <tbody>
+      <tr><td contenteditable="false">每个 PM 出的原型样式不一样</td><td class="highlight" contenteditable="false">全部按统一规范</td></tr>
+      <tr><td contenteditable="false">AI 偶尔发明 emoji 按钮、奇怪间距</td><td class="highlight" contenteditable="false">AI 按 antd 默认走</td></tr>
+      <tr><td contenteditable="false">研发评审还要 review UI</td><td class="highlight" contenteditable="false">研发只看业务逻辑</td></tr>
+      <tr><td contenteditable="false">出新页面要重新讲布局</td><td class="highlight" contenteditable="false">AI 自己知道列表页该怎么布</td></tr>
+    </tbody>
+  </table>
+  <div class="callout reveal" contenteditable="false"><strong>PM 不用懂 antd 细节——但你的原型自然就符合规范了。</strong></div>
+</section>
+
+<section class="slide content-slide" data-section="3">
+  <div class="slide-meta">Part 3A</div>
+  <div class="slide-num">UX 杠杆</div>
+  <div class="kicker reveal" contenteditable="false">不只是 PM 受益</div>
+  <h2 class="reveal" contenteditable="false">ux-helper 也是 UX 同事的杠杆</h2>
+  <table class="cmp-table reveal">
+    <thead><tr><th contenteditable="false">之前重心</th><th class="highlight" contenteditable="false">现在重心</th></tr></thead>
+    <tbody>
+      <tr><td contenteditable="false">每个页面手画 Figma</td><td class="highlight" contenteditable="false">更多精力维护 ux-helper 设计规范</td></tr>
+      <tr><td contenteditable="false">一对一服务每个 PM 的需求</td><td class="highlight" contenteditable="false">一次维护，所有 PM 同时受益</td></tr>
+      <tr><td contenteditable="false">改规范要全员通知</td><td class="highlight" contenteditable="false">改 references/*.md，AI 自动跟上</td></tr>
+    </tbody>
+  </table>
+  <div class="callout reveal" contenteditable="false">雷斯岸带的 UI 小组，工作重心从「画图」向「定义图该怎么画」迁移——这是 UI 团队向上游靠，<strong>不是被替换，是杠杆变大</strong>。</div>
+</section>
+
+<section class="slide divider-slide" data-section="3" data-on-blue-nav>
+  <div class="accent-block"></div>
+  <div class="part-no reveal" contenteditable="false">Part 3B</div>
+  <h1 class="reveal" contenteditable="false">发布原型到在线访问</h1>
+  <div class="sub reveal" contenteditable="false">让原型从"本地能看"变成"发个链接就能看"</div>
+  <div class="timebox reveal" contenteditable="false">12 min · 17:08 – 17:20</div>
+</section>
+
+<section class="slide content-slide" data-section="3">
+  <div class="slide-meta">Part 3B</div>
+  <div class="slide-num">发布</div>
+  <div class="kicker reveal" contenteditable="false">当前演示走 GitHub 备线（已跑通）</div>
+  <h2 class="reveal" contenteditable="false">push 到 main → 自动构建 → 上线</h2>
+  <div class="terminal reveal" contenteditable="false">
+    <div class="bar"><span class="d r"></span><span class="d y"></span><span class="d g"></span><span class="tt">recommend-admin-prototype — claude</span></div>
+    <div class="body"><span class="comment"># Claude Code 里直接说：</span>
+帮我提交刚才的改动，commit message 写清楚
+
+<span class="comment"># 它会自己跑：</span>
+<span class="ps">$</span> git add . && git commit -m "feat: 列表新增搜索和状态筛选" && git push</div>
+  </div>
+  <div class="callout reveal" contenteditable="false">git 命令 PM 不用记。在线地址：<strong>chabaidao-growth.github.io/recommend-admin-prototype/</strong>，Actions 跑完 1-2 分钟更新。</div>
+</section>
+
+<section class="slide content-slide" data-section="3">
+  <div class="slide-meta">Part 3B</div>
+  <div class="slide-num">云效主线</div>
+  <div class="kicker reveal" contenteditable="false">GitHub 先跑起来 · 规范化正走云效</div>
+  <h2 class="reveal" contenteditable="false">云效内网部署 · 规范化 6 步</h2>
+  <ol class="steps reveal" contenteditable="false" style="padding-left: clamp(1.2rem, 4vw, 3rem);">
+    <li><span class="step-text">申请阿里云子账号</span></li>
+    <li><span class="step-text">申请云效 Codeup 账号；部门管理员创建代码组</span></li>
+    <li><span class="step-text">加入代码组，建 <code>pm-xxx</code> 个人仓库，用 Claude Code 上传代码（分支名 = 项目英文名，打 tag <code>项目英文名-v1.0</code>）</span></li>
+    <li><span class="step-text">找运维复制授权一条流水线</span></li>
+    <li><span class="step-text">启用流水线，部署代码</span></li>
+    <li><span class="step-text">按规则拿到在线原型 URL（内网访问）</span></li>
+  </ol>
+  <div class="callout reveal" contenteditable="false">GitHub 是今天<strong>优先跑起来</strong>的（公网、适合外部演示）；内网规范化正走云效。整个链路<strong>不清楚的地方，直接问 Claude Code</strong>。</div>
+</section>
+
+<section class="slide content-slide" data-section="3">
+  <div class="slide-meta">Part 3B</div>
+  <div class="slide-num">闭环</div>
+  <div class="kicker reveal" contenteditable="false">看到在线版 · 完成闭环</div>
+  <h2 class="reveal" contenteditable="false">从一句话需求，到能给老板发的链接</h2>
+  <div class="pipeline reveal" contenteditable="false"><span class="step">PM 一句话需求</span>
+  <span class="arrow">↓</span> <span class="tool">Claude Code + brainstorming</span>
+<span class="step">对齐后的需求</span>
+  <span class="arrow">↓</span> <span class="tool">prd-review-kit 审核</span>
+<span class="step">合格的 PRD</span>
+  <span class="arrow">↓</span> <span class="tool">ux-helper</span>
+<span class="step">高保真原型代码</span>
+  <span class="arrow">↓</span> <span class="tool">git push + Actions</span>
+<span class="step">在线可访问的原型</span></div>
+  <div class="callout reveal" contenteditable="false">这就是今天的核心——<strong>不是"AI 让你更快写代码"，是"AI 让 PM 不用等研发就能拿出能演示的东西"</strong>。</div>
+</section>
+
+<section class="slide content-slide" data-section="3">
+  <div class="slide-meta">Part 3 · 小结</div>
+  <div class="slide-num">summary</div>
+  <div class="kicker reveal" contenteditable="false">Part 3 小结</div>
+  <h2 class="reveal" contenteditable="false">三个工具 · 三件事</h2>
+  <div class="accent-line reveal"></div>
+  <table class="cmp-table reveal">
+    <thead><tr><th contenteditable="false">工具</th><th class="highlight" contenteditable="false">今天聊到的</th></tr></thead>
+    <tbody>
+      <tr><th contenteditable="false">ux-helper</th><td class="highlight" contenteditable="false">让 AI 按茶百道 antd 规范出原型</td></tr>
+      <tr><th contenteditable="false">git push</th><td class="highlight" contenteditable="false">让 AI 帮你提交代码</td></tr>
+      <tr><th contenteditable="false">Actions / 云效流水线</th><td class="highlight" contenteditable="false">自动构建 + 部署 + 在线链接</td></tr>
+    </tbody>
+  </table>
+  <div class="callout reveal" contenteditable="false"><strong>接下来 Part 4</strong>：进飞书项目的是<strong>审核节点</strong>（先 PRD 审核、再 UX 原型审核）；git push、云效这些是你自己要掌握的能力。Part 4 讲节奏、提前准备。</div>
+</section>
+<!-- ============ PART 4 ============ -->
+<section class="slide divider-slide" data-section="4" data-on-blue-nav>
+  <div class="accent-block"></div>
+  <div class="part-no reveal" contenteditable="false">Part 4</div>
+  <h1 class="reveal" contenteditable="false">部门试点 · 审核节点 · 中心级规范</h1>
+  <div class="sub reveal" contenteditable="false">💡 记住：审核节点会进飞书项目，提前准备</div>
+  <div class="timebox reveal" contenteditable="false">10 min · 17:20 – 17:30</div>
+</section>
+
+<section class="slide content-slide" data-section="4">
+  <div class="slide-meta">Part 4</div>
+  <div class="slide-num">为什么</div>
+  <div class="kicker reveal" contenteditable="false">为什么是这件事 · 回到 vibe coding</div>
+  <h2 class="reveal" contenteditable="false">今天的工具不是孤立的</h2>
+  <div class="vibe-flow reveal" contenteditable="false">
+    <div class="vbox accent">中心目标：vibe coding 提升整体上线效率</div>
+    <div class="varrow">↓</div>
+    <div class="vbox">产品作为最上游 <small>决定下游 AI 准确性</small></div>
+    <div class="varrow">↓</div>
+    <div class="vbox">PRD 质量 + 高保真原型质量</div>
+    <div class="varrow">↓</div>
+    <div class="vbox dark">统一的工具 + 统一的审核节点</div>
+  </div>
+  <div class="callout reveal" contenteditable="false">PM 是 vibe coding 的最上游——今天讲的工具，是这条链路上 <strong>PM 这一段的标配</strong>。</div>
+</section>
+
+<section class="slide content-slide" data-section="4">
+  <div class="slide-meta">Part 4</div>
+  <div class="slide-num">现状</div>
+  <div class="kicker reveal" contenteditable="false">今天的形态 · 工具是"可选的"</div>
+  <h2 class="reveal" contenteditable="false">灵活，但质量不可控</h2>
+  <div class="codeblock reveal" contenteditable="false">PM 想用   <span class="arrow">→</span>  自己装 ux-helper / prd-review-kit
+PM 想审   <span class="arrow">→</span>  自己在飞书找 Hermes bot 发链接
+PM 想发布 <span class="arrow">→</span>  自己 git push</div>
+  <div class="callout warn reveal" contenteditable="false"><strong>问题</strong>：质量不可控、每个产品线 PRD 标准不统一、下游 AI coding 拿到的输入参差。</div>
+</section>
+
+<section class="slide content-slide" data-section="4">
+  <div class="slide-meta">Part 4</div>
+  <div class="slide-num">原则</div>
+  <div class="kicker reveal" contenteditable="false">未来的形态 · 哪些不限制，哪些统一</div>
+  <h2 class="reveal" contenteditable="false">PRD 方法不限制 · 规范和审核统一</h2>
+  <div class="principles reveal">
+    <div class="principle"><span class="mark" contenteditable="false">🔓</span><span class="p-text" contenteditable="false"><b>PRD 怎么写 · 不限制</b>——各产品线可以形成自己的 PRD 方法和侧重</span></div>
+    <div class="principle"><span class="mark" contenteditable="false">🔒</span><span class="p-text" contenteditable="false"><b>ux-helper 出原型 · 统一</b>——所有人按同一套 UI 设计规范，不能自己另搞</span></div>
+    <div class="principle"><span class="mark" contenteditable="false">🔒</span><span class="p-text" contenteditable="false"><b>审核节点 · 必经</b>——PRD 审核 + UX 审核未来进飞书项目，绕不过</span></div>
+  </div>
+  <div class="callout warn reveal" contenteditable="false"><strong>说清楚</strong>：「不限制」只针对 PRD 怎么写。ux-helper 是统一 UI 标准、不是可选项——所有人出原型都按它。Hermes 现在让大家体验审核长什么样，未来审核节点正式进飞书项目，<strong>必经</strong>。</div>
+</section>
+
+<section class="slide content-slide" data-section="4">
+  <div class="slide-meta">Part 4</div>
+  <div class="slide-num">工单流</div>
+  <div class="kicker reveal" contenteditable="false">未来 · 审核内嵌飞书项目工单流转</div>
+  <h2 class="reveal" contenteditable="false">审核不是"主动做"，是"流程卡点"</h2>
+  <div class="pipeline reveal" contenteditable="false"><span class="state">「设计中」</span>  PM 用任意工具产出 PRD.md + 飞书 PRD
+   <span class="arrow">↓</span>
+<span class="state">「PRD 审核中」</span>  <span class="gate">PRD 审核节点 ✅ 必经</span>
+   <span class="arrow">↓</span>
+<span class="state">「原型设计中」</span>  PM 用任意工具出高保真原型
+   <span class="arrow">↓</span>
+<span class="state">「UX 原型审核中」</span>  <span class="gate">UX 原型审核节点 ✅ 必经</span>
+   <span class="arrow">↓</span>
+<span class="state">「研发评审」</span>  <span class="step">→ 下游研发 / AI coding 接手</span></div>
+</section>
+
+<section class="slide content-slide" data-section="4">
+  <div class="slide-meta">Part 4</div>
+  <div class="slide-num">审核节点</div>
+  <div class="kicker reveal" contenteditable="false">两道审核节点 · 各自卡什么</div>
+  <h2 class="reveal" contenteditable="false">PRD 审核 + UX 原型审核</h2>
+  <div class="dual-audit reveal">
+    <div class="audit-col">
+      <div class="col-title" contenteditable="false">PRD 审核节点<small>prd-review-kit</small></div>
+      <div class="mini-v ok" contenteditable="false"><span class="vt">🟢 合格</span><span class="vd">结构完整、需求闭环、AI coding 能跑</span></div>
+      <div class="mini-v amber" contenteditable="false"><span class="vt">🟡 需优化</span><span class="vd">细节缺失（缺校验 / 空状态 / 配置项）</span></div>
+      <div class="mini-v red" contenteditable="false"><span class="vt">🔴 需重写</span><span class="vd">范围模糊、缺关键章节、AI 读不出动作</span></div>
+    </div>
+    <div class="audit-col">
+      <div class="col-title" contenteditable="false">UX 原型审核节点<small>待开发</small></div>
+      <div class="mini-v ok" contenteditable="false"><span class="vt">🟢 合格</span><span class="vd">符合 ux-helper 规范、组件用对、间距色彩对</span></div>
+      <div class="mini-v amber" contenteditable="false"><span class="vt">🟡 需优化</span><span class="vd">偶发违规（某个按钮位置不规范）</span></div>
+      <div class="mini-v red" contenteditable="false"><span class="vt">🔴 需重写</span><span class="vd">自造组件、改主题色、魔法间距数字</span></div>
+    </div>
+  </div>
+  <div class="callout reveal" contenteditable="false">审核结论<strong>自动回写到飞书项目工单 + 原型 repo PR 评论</strong>。</div>
+</section>
+
+<section class="slide content-slide" data-section="4">
+  <div class="slide-meta">Part 4</div>
+  <div class="slide-num">时间表</div>
+  <div class="kicker reveal" contenteditable="false">推进节奏 · 默认目标（具体节点待 PMO 对齐）</div>
+  <h2 class="reveal" contenteditable="false">四个阶段</h2>
+  <table class="timeline reveal">
+    <thead><tr><th contenteditable="false">阶段</th><th contenteditable="false">时间窗</th><th contenteditable="false">内容</th></tr></thead>
+    <tbody>
+      <tr class="s1"><td class="stage" contenteditable="false">部门试点启动</td><td class="when" contenteditable="false">2026-06</td><td contenteditable="false">各部门代表回部门开始用；问题反馈到培训群（= 工具内测交流群）</td></tr>
+      <tr class="s2"><td class="stage" contenteditable="false">各产品线标准化</td><td class="when" contenteditable="false">2026-07</td><td contenteditable="false">各产品线调整、形成自己的 PRD 方法和标准；经验传递推广</td></tr>
+      <tr class="s3"><td class="stage" contenteditable="false">双审接入飞书项目</td><td class="when" contenteditable="false">试点+标准化后</td><td contenteditable="false">PRD 审核 + UX 原型审核两道节点接入工单流转</td></tr>
+      <tr class="s4"><td class="stage" contenteditable="false">中心级管理规范</td><td class="when" contenteditable="false">试点+标准化后</td><td contenteditable="false">汇总形成中心级规范；与 PMO 对齐节奏后纳入产品质量考核</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn reveal" contenteditable="false"><strong>关键依赖</strong>：UX 审核 skill 由雷斯岸的 UI 小组主导开发 · 中心级规范由 PMO 牵头汇总 · 任一环节延期，纳入考核节奏顺延。</div>
+</section>
+
+<section class="slide content-slide" data-section="4">
+  <div class="slide-meta">Part 4</div>
+  <div class="slide-num">行动</div>
+  <div class="kicker reveal" contenteditable="false">你现在要做的事</div>
+  <h2 class="reveal" contenteditable="false">本周 + 回部门</h2>
+  <div class="checklist-group reveal">
+    <div class="grp-title" contenteditable="false">📌 数字化中心 PM · 今天的试点代表（必做）</div>
+    <ul class="checklist" contenteditable="false">
+      <li><span class="c-text">今天回去把 Part 1 装好（如果还没装）</span></li>
+      <li><span class="c-text"><strong>本周内</strong>自己跑通完整流程：brainstorming → PRD.md → 审核 → 原型 → 上线</span></li>
+      <li><span class="c-text">加入<strong>培训群 / 工具内测交流群</strong>（培训后我拉你）</span></li>
+    </ul>
+  </div>
+  <div class="checklist-group reveal">
+    <div class="grp-title key" contenteditable="false">🎯 代表回部门后（关键）</div>
+    <ul class="checklist" contenteditable="false">
+      <li><span class="c-text">在自己产品线内做经验传递和推广</span></li>
+      <li><span class="c-text">调整、形成<strong>适合自己产品线</strong>的 PRD 方法和标准</span></li>
+      <li><span class="c-text">把实践和踩的坑反馈到培训群——会汇总进中心级规范</span></li>
+    </ul>
+  </div>
+  <div class="callout reveal" contenteditable="false">👋 <strong>其他部门今天来试听的同事</strong>：先感受、想用随时加群；后面会再组织一次范围更广的分享，到时候展开讲。</div>
+</section>
+
+<section class="slide content-slide" data-section="4">
+  <div class="slide-meta">Part 4</div>
+  <div class="slide-num">真心话</div>
+  <div class="kicker reveal" contenteditable="false">真心话 · 为什么是这件事</div>
+  <div class="bigquote reveal">
+    <div class="ql" contenteditable="false">在 vibe coding 链路里，PM 从「写文档、画图、来回沟通」里解放出来，往上走一层，成为 AI 链路的「上游设计师」。</div>
+    <div class="ql" contenteditable="false" style="font-size:clamp(1.5rem,3.5vw,2.6rem)"><span class="pick">一个人，做以前一个小团队的事。</span></div>
+    <div class="qsub" contenteditable="false">ux-helper / prd-review-kit / brainstorming——把你从重复劳动里省出来的精力，<strong>投到想得更清楚、跨产品线协作</strong>这些更值钱的地方。</div>
+  </div>
+</section>
+
+<section class="slide divider-slide" data-section="4" data-on-blue-nav>
+  <div class="accent-block"></div>
+  <div class="part-no reveal" contenteditable="false">Q &amp; A</div>
+  <h1 class="reveal" contenteditable="false">提问环节</h1>
+  <div class="sub reveal" contenteditable="false">不会的问题，下来单聊 · 不硬答</div>
+  <div class="timebox reveal" contenteditable="false">10 min · 17:30 – 17:40</div>
+</section>
+
+<section class="slide content-slide" data-section="4">
+  <div class="slide-meta">Q&amp;A · 讲师备用</div>
+  <div class="slide-num">FAQ</div>
+  <div class="kicker reveal" contenteditable="false">常见问题预演</div>
+  <h2 class="reveal" contenteditable="false">大概率会被问到的</h2>
+  <div class="qa-list reveal" contenteditable="false">
+    <div class="qa"><span class="q">Q</span><span class="a-text"><span class="q-txt">装不上怎么办？</span> <span class="arrow">→</span> 找王誉博，他对安装更熟</span></div>
+    <div class="qa"><span class="q">Q</span><span class="a-text"><span class="q-txt">AI 出的代码看不懂？</span> <span class="arrow">→</span> 不需要看懂；看在线效果对不对、PRD 描述对不对就行</span></div>
+    <div class="qa"><span class="q">Q</span><span class="a-text"><span class="q-txt">我们产品线特殊，标准能自己定吗？</span> <span class="arrow">→</span> <strong>PRD 方法可以</strong>按产品线调整侧重；但 UI 规范（ux-helper）和审核节点中心统一，不能自己另搞</span></div>
+    <div class="qa"><span class="q">Q</span><span class="a-text"><span class="q-txt">ux-helper 没覆盖我的需求？</span> <span class="arrow">→</span> 给雷斯岸的 UI 小组提 issue，下一版加</span></div>
+    <div class="qa"><span class="q">Q</span><span class="a-text"><span class="q-txt">考核怎么打分？</span> <span class="arrow">→</span> 跟绩效、PMO 还在对齐；试点+标准化完成后正式发文，不会突然挂钩</span></div>
+    <div class="qa"><span class="q">Q</span><span class="a-text"><span class="q-txt">我不想用？</span> <span class="arrow">→</span> PRD 怎么写不强制；但出原型要用 ux-helper（统一 UI 标准），审核节点未来进飞书项目必经。Hermes 现在先给你体验</span></div>
+    <div class="qa"><span class="q">Q</span><span class="a-text"><span class="q-txt">Hermes 和 Claude Code 什么关系？</span> <span class="arrow">→</span> Hermes 是飞书 bot 做 PRD 审核；Claude Code 是本地工具写 PRD 和出原型</span></div>
+  </div>
+</section>
+
+<script>
+class Deck {
+  constructor() {
+    this.slides = Array.from(document.querySelectorAll('.slide'));
+    this.progressBar = document.querySelector('.progress-bar');
+    this.chapterNav = document.querySelector('.chapter-nav');
+    this.chapterBtns = Array.from(this.chapterNav.querySelectorAll('button'));
+    this.homeBtn = document.getElementById('homeBtn');
+    this.currentView = 0;
+    this.viewSlides = [];
+    this.idx = 0;
+    this.setupObserver();
+    this.setupKeys();
+    this.setupTouch();
+    this.setupChapter();
+    this.setupToc();
+    this.setupHome();
+    this.setupScroll();
+    window.addEventListener('hashchange', () => {
+      const m = (location.hash.match(/part(\d)/) || []);
+      const want = m[1] ? parseInt(m[1]) : 0;
+      if (want !== this.currentView) this.setView(want, true);
+    });
+    const m = (location.hash.match(/part(\d)/) || []);
+    this.setView(m[1] ? parseInt(m[1]) : 0, true);
+  }
+  // 切换视图：只显示该 section 的页，回到首页
+  setView(n, skipHash, goLast) {
+    this.currentView = n;
+    this.slides.forEach(s => { s.style.display = (s.getAttribute('data-section') === String(n)) ? 'flex' : 'none'; });
+    this.viewSlides = this.slides.filter(s => s.getAttribute('data-section') === String(n));
+    this.idx = goLast ? Math.max(0, this.viewSlides.length - 1) : 0;
+    this.viewSlides.forEach((s, i) => s.classList.toggle('visible', i <= this.idx));
+    const _t = this.viewSlides[this.idx];
+    requestAnimationFrame(() => { if (_t) _t.scrollIntoView({ behavior: 'instant', block: 'start' }); });
+    this.homeBtn.classList.toggle('show', n !== 0);
+    this.chapterBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-goto') === String(n)));
+    this.updateTheme();
+    if (!skipHash) location.hash = (n === 0) ? '' : 'part' + n;
+    else if ((n === 0) !== (location.hash === '' || location.hash === '#')) location.hash = (n === 0) ? '' : 'part' + n;
+  }
+  setupObserver() {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting && e.intersectionRatio > 0.5) {
+          e.target.classList.add('visible');
+          const i = this.viewSlides.indexOf(e.target);
+          if (i >= 0) { this.idx = i; this.updateTheme(); }
+        }
+      });
+    }, { threshold: [0.5] });
+    this.slides.forEach(s => io.observe(s));
+  }
+  setupKeys() {
+    document.addEventListener('keydown', (e) => {
+      if (e.target.getAttribute('contenteditable') === 'true') return;
+      switch (e.key) {
+        case 'ArrowDown': case 'ArrowRight': case 'PageDown': case ' ': e.preventDefault(); this.go(1); break;
+        case 'ArrowUp': case 'ArrowLeft': case 'PageUp': e.preventDefault(); this.go(-1); break;
+        case 'Home': e.preventDefault(); this.go(-999); break;
+        case 'End': e.preventDefault(); this.go(999); break;
+        case 'Escape': if (this.currentView !== 0) this.setView(0); break;
+        case 'f': case 'F': this.toggleFullscreen(); break;
+      }
+    });
+  }
+  setupTouch() {
+    let startY = 0;
+    document.addEventListener('touchstart', e => { startY = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchend', e => { const dy = startY - e.changedTouches[0].clientY; if (Math.abs(dy) > 50) this.go(dy > 0 ? 1 : -1); }, { passive: true });
+  }
+  setupChapter() {
+    this.chapterBtns.forEach(btn => btn.addEventListener('click', () => this.setView(parseInt(btn.getAttribute('data-goto')))));
+  }
+  setupToc() {
+    document.querySelectorAll('.toc-card[data-goto]').forEach(card => {
+      card.addEventListener('click', () => { if (!document.body.classList.contains('edit-active')) this.setView(parseInt(card.getAttribute('data-goto'))); });
+    });
+  }
+  setupHome() {
+    this.homeBtn.addEventListener('click', () => this.setView(0));
+  }
+  setupScroll() {
+    document.addEventListener('scroll', () => { const total = document.documentElement.scrollHeight - window.innerHeight; this.progressBar.style.width = (total > 0 ? (window.scrollY / total) * 100 : 0) + '%'; }, { passive: true });
+  }
+  toggleFullscreen() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
+  // 翻页：当前视图内翻；到末页再按 → 自动进下一个 Part，首页按 ← 回上一个 Part 末页
+  go(delta) {
+    if (delta === -999) { this.idx = 0; this.viewSlides[0]?.scrollIntoView({ behavior: 'instant', block: 'start' }); return; }
+    if (delta === 999) { this.idx = this.viewSlides.length - 1; this.viewSlides[this.idx]?.scrollIntoView({ behavior: 'instant', block: 'start' }); return; }
+    let ni = this.idx + delta;
+    if (ni >= this.viewSlides.length) {
+      if (this.currentView < 4) { this.setView(this.currentView + 1); return; }
+      ni = this.viewSlides.length - 1;
+    } else if (ni < 0) {
+      if (this.currentView > 0) { this.setView(this.currentView - 1, false, true); return; }
+      ni = 0;
+    }
+    this.idx = ni;
+    this.viewSlides[ni]?.scrollIntoView({ behavior: 'instant', block: 'start' });
+  }
+  updateTheme() {
+    const s = this.viewSlides[this.idx];
+    this.chapterNav.classList.toggle('on-blue', s && s.hasAttribute('data-on-blue-nav'));
+  }
+}
+class InlineEditor {
+  constructor() {
+    this.isActive = false;
+    this.editableEls = Array.from(document.querySelectorAll('[contenteditable="false"]'));
+    this.toggle = document.getElementById('editToggle'); this.banner = document.getElementById('editBanner'); this.hotzone = document.querySelector('.edit-hotzone');
+    this.loadFromStorage(); this.bindEvents();
+  }
+  bindEvents() {
+    let hideTimeout = null;
+    this.hotzone.addEventListener('mouseenter', () => { clearTimeout(hideTimeout); this.toggle.classList.add('show'); });
+    this.hotzone.addEventListener('mouseleave', () => { hideTimeout = setTimeout(() => { if (!this.isActive) this.toggle.classList.remove('show'); }, 400); });
+    this.toggle.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+    this.toggle.addEventListener('mouseleave', () => { hideTimeout = setTimeout(() => { if (!this.isActive) this.toggle.classList.remove('show'); }, 400); });
+    this.hotzone.addEventListener('click', () => this.toggleEditMode());
+    this.toggle.addEventListener('click', () => this.toggleEditMode());
+    document.addEventListener('keydown', (e) => {
+      if ((e.key === 'e' || e.key === 'E') && e.target.getAttribute('contenteditable') !== 'true') this.toggleEditMode();
+      if (this.isActive && (e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) { e.preventDefault(); this.exportFile(); }
+    });
+    document.addEventListener('input', (e) => { if (e.target.getAttribute('contenteditable') === 'true') this.saveToStorage(); });
+  }
+  toggleEditMode() {
+    this.isActive = !this.isActive;
+    document.body.classList.toggle('edit-active', this.isActive);
+    this.toggle.classList.toggle('active', this.isActive);
+    this.toggle.classList.toggle('show', this.isActive);
+    this.banner.classList.toggle('active', this.isActive);
+    this.editableEls.forEach(el => el.setAttribute('contenteditable', this.isActive ? 'true' : 'false'));
+  }
+  saveToStorage() { const data = {}; this.editableEls.forEach((el, i) => { data[i] = el.innerHTML; }); try { localStorage.setItem('training-full-content', JSON.stringify(data)); } catch (e) {} }
+  loadFromStorage() { try { const raw = localStorage.getItem('training-full-content'); if (!raw) return; const data = JSON.parse(raw); this.editableEls.forEach((el, i) => { if (data[i] !== undefined) el.innerHTML = data[i]; }); } catch (e) {} }
+  exportFile() {
+    const editableNow = Array.from(document.querySelectorAll('[contenteditable]'));
+    editableNow.forEach(el => el.removeAttribute('contenteditable'));
+    document.body.classList.remove('edit-active'); this.toggle?.classList.remove('active', 'show'); this.banner?.classList.remove('active', 'show');
+    const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    document.body.classList.add('edit-active'); editableNow.forEach(el => el.setAttribute('contenteditable', 'true')); this.toggle?.classList.add('active'); this.banner?.classList.add('active');
+    const blob = new Blob([html], { type: 'text/html' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'AI产品需求设计工具培训.html'; a.click(); URL.revokeObjectURL(a.href);
+  }
+}
+document.addEventListener('DOMContentLoaded', () => { new Deck(); new InlineEditor(); });
+</script>
+</body>
+</html>
+</body>
+</html>
